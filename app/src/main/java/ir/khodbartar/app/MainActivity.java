@@ -64,7 +64,7 @@ public class MainActivity extends Activity {
  RadioGroup choices(String question,String[] options,LinearLayout host){
   TextView q=txt(question,16,ink,true);q.setPadding(0,12,0,4);host.addView(q);
   RadioGroup g=new RadioGroup(this);g.setOrientation(1);
-  for(String option:options){RadioButton b=new RadioButton(this);b.setText(option);b.setTextSize(14);b.setTextColor(ink);g.addView(b);}
+  for(String option:options){RadioButton b=new RadioButton(this);b.setText(option);b.setTextSize(14);b.setTextColor(ink);b.setId(View.generateViewId());g.addView(b);}
   if(g.getChildCount()>0)((RadioButton)g.getChildAt(0)).setChecked(true);
   host.addView(g);return g;
  }
@@ -79,7 +79,7 @@ public class MainActivity extends Activity {
   root.addView(sc,new LinearLayout.LayoutParams(-1,620));
   btn("دیدن جمع‌بندی",()->{
    int[] scores=new int[4];RadioGroup[] groups={a,b,d};
-   for(RadioGroup g:groups){int ix=g.indexOfChild(g.findViewById(g.getCheckedRadioButtonId()));if(ix>=0&&ix<4)scores[ix]++;}
+   for(RadioGroup g:groups){int ix=-1;for(int j=0;j<g.getChildCount();j++){if(((RadioButton)g.getChildAt(j)).isChecked()){ix=j;break;}}if(ix>=0&&ix<4)scores[ix]++;}
    int best=0;for(int i=1;i<4;i++)if(scores[i]>scores[best])best=i;
    String[] labels={"فعالیت‌های عملی و تجربه‌محور","یادگیری پژوهشی و نوشتاری","همکاری و ارتباط با دیگران","خلاقیت و طراحی"};
    String result="در پاسخ‌های فعلی، گرایش بیشتری به «"+labels[best]+"» دیده می‌شود. این فقط یک سرنخ برای تجربه‌کردن فعالیت‌های گوناگون است؛ نه تعریف شخصیت یا محدودکردن انتخاب‌های آینده.";
