@@ -6,7 +6,6 @@ import android.graphics.*;
 import android.graphics.drawable.*;
 import android.view.*;
 import android.widget.*;
-import android.icu.util.PersianCalendar;
 import org.json.*;
 import java.util.*;
 
@@ -23,7 +22,25 @@ public class MainActivity extends Activity {
  void btn(String s,Runnable r){Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextColor(-1);b.setBackground(bg(green,18));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=7;root.addView(b,p);b.setOnClickListener(v->r.run());}
  JSONArray arr(String k){try{return new JSONArray(db.getString(k,"[]"));}catch(Exception e){return new JSONArray();}}
  void save(String k,JSONArray a){db.edit().putString(k,a.toString()).apply();}
- String date(){if(Build.VERSION.SDK_INT>=24){PersianCalendar c=new PersianCalendar();return c.get(1)+"/"+String.format(Locale.US,"%02d",c.get(2)+1)+"/"+String.format(Locale.US,"%02d",c.get(5));}return new java.text.SimpleDateFormat("yyyy/MM/dd",new Locale("fa")).format(new Date());}
+ String date(){
+ Calendar c=Calendar.getInstance();
+ int[] j=gregorianToJalali(c.get(Calendar.YEAR),c.get(Calendar.MONTH)+1,c.get(Calendar.DAY_OF_MONTH));
+ return j[0]+"/"+String.format(Locale.US,"%02d",j[1])+"/"+String.format(Locale.US,"%02d",j[2]);
+}
+ int[] gregorianToJalali(int gy,int gm,int gd){
+ int[] gdm={0,31,((gy%4==0&&gy%100!=0)||gy%400==0)?29:28,31,30,31,30,31,31,30,31,30,31};
+ int gy2=gm>2?gy+1:gy;
+ int days=355666+365*gy+(gy2+3)/4-(gy2+99)/100+(gy2+399)/400+gd;
+ for(int i=1;i<gm;i++) days+=gdm[i];
+ int jy=-1595;
+ jy+=33*(days/12053); days%=12053;
+ jy+=4*(days/1461); days%=1461;
+ if(days>365){jy+=(days-1)/365;days=(days-1)%365;}
+ int jm,jd;
+ if(days<186){jm=1+days/31;jd=1+days%31;}
+ else{jm=7+(days-186)/30;jd=1+(days-186)%30;}
+ return new int[]{jy,jm,jd};
+ }
  EditText edit(String hint,String value,int lines){EditText e=new EditText(this);e.setHint(hint);e.setText(value);e.setMinLines(lines);e.setGravity(Gravity.TOP|Gravity.RIGHT);e.setTextDirection(View.TEXT_DIRECTION_RTL);e.setPadding(18,12,18,12);e.setBackground(bg(Color.WHITE,14));return e;}
  void home(){base("خودِ برتر");gap(12);TextView s=txt("از شناخت خویش تا ساختن خویش",17,green,true);s.setGravity(17);root.addView(s);gap(10);para("همراهی برای شناخت بهتر خود، انتخاب آگاهانه و رشد قدم‌به‌قدم.");card("۱. محاسبه نفس و خودسازی","آینه روزانه، شناخت عادت‌ها و تصمیم‌های بهتر",green,()->section("محاسبه نفس و خودسازی","«مَنْ حاسَبَ نَفْسَهُ رَبِحَ»\nهر کس به حساب نفس خویش برسد، سود می‌برد.",new String[]{"آینه روزانه","شناخت عادت‌ها","مدیریت زمان","اخلاق و مسئولیت‌پذیری","چالش هفت‌روزه"}));card("۲. خودشناسی و شکوفایی استعدادها","شناخت علاقه‌ها، توانایی‌ها، تفکر و خلاقیت",gold,()->section("خودشناسی و شکوفایی استعدادها","«قِيمَةُ كُلِّ امْرِئٍ مَا يُحْسِنُهُ»\nتوانایی‌ها زمینه رشدند؛ کرامت انسان وابسته به استعداد یا موفقیت نیست.",new String[]{"شناخت علاقه‌ها","شناخت توانایی‌ها","تفکر و حل مسئله","مهارت‌های ارتباطی","یادگیری و خلاقیت"}));card("مرکز رشد من","دفتر تجربه‌ها، هدف‌ها و پیگیری پیشرفت",ink,this::growth);}
  void section(String title,String intro,String[] items){base(title);gap(15);para(intro);for(String x:items)card(x,"برای این موضوع یک تجربه یا گام عملی ثبت کن.",green,()->notes());btn("بازگشت",this::home);}
