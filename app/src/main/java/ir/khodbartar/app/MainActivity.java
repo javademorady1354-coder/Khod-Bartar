@@ -44,7 +44,53 @@ public class MainActivity extends Activity {
  EditText edit(String hint,String value,int lines){EditText e=new EditText(this);e.setHint(hint);e.setText(value);e.setMinLines(lines);e.setGravity(Gravity.TOP|Gravity.RIGHT);e.setTextDirection(View.TEXT_DIRECTION_RTL);e.setPadding(18,12,18,12);e.setBackground(bg(Color.WHITE,14));return e;}
  void home(){base("خودِ برتر");gap(12);TextView s=txt("از شناخت خویش تا ساختن خویش",17,green,true);s.setGravity(17);root.addView(s);gap(10);para("همراهی برای شناخت بهتر خود، انتخاب آگاهانه و رشد قدم‌به‌قدم.");card("۱. محاسبه نفس و خودسازی","آینه روزانه، شناخت عادت‌ها و تصمیم‌های بهتر",green,()->section("محاسبه نفس و خودسازی","«مَنْ حاسَبَ نَفْسَهُ رَبِحَ»\nهر کس به حساب نفس خویش برسد، سود می‌برد.",new String[]{"آینه روزانه","شناخت عادت‌ها","مدیریت زمان","اخلاق و مسئولیت‌پذیری","چالش هفت‌روزه"}));card("۲. خودشناسی و شکوفایی استعدادها","شناخت علاقه‌ها، توانایی‌ها، تفکر و خلاقیت",gold,()->section("خودشناسی و شکوفایی استعدادها","«قِيمَةُ كُلِّ امْرِئٍ مَا يُحْسِنُهُ»\nتوانایی‌ها زمینه رشدند؛ کرامت انسان وابسته به استعداد یا موفقیت نیست.",new String[]{"شناخت علاقه‌ها","شناخت توانایی‌ها","تفکر و حل مسئله","مهارت‌های ارتباطی","یادگیری و خلاقیت"}));card("مرکز رشد من","دفتر تجربه‌ها، هدف‌ها و پیگیری پیشرفت",ink,this::growth);}
  void section(String title,String intro,String[] items){base(title);gap(15);para(intro);for(String x:items)card(x,"برای این موضوع یک تجربه یا گام عملی ثبت کن.",green,()->notes());btn("بازگشت",this::home);}
- void growth(){base("مرکز رشد من");gap(12);para("فضایی شخصی برای ثبت هدف‌ها و تجربه‌ها؛ نه مقایسه با دیگران.");card("دفتر تجربه‌های من","یادداشت روزانه با تاریخ شمسی، ویرایش و حذف",green,this::notes);card("هدف‌های من","ثبت هدف و علامت‌گذاری انجام‌شدن",gold,this::goals);btn("بازگشت به صفحه اصلی",this::home);}
+ void growth(){base("مرکز رشد من");gap(12);para("فضایی شخصی برای ثبت هدف‌ها و تجربه‌ها؛ نه مقایسه با دیگران.");card("دفتر تجربه‌های من","یادداشت روزانه با تاریخ شمسی، ویرایش و حذف",green,this::notes);card("هدف‌های من","ثبت هدف و علامت‌گذاری انجام‌شدن",gold,this::goals);card("آینه روزانه","مرور مهربانانه امروز و انتخاب یک گام برای فردا",green,this::dailyReview);card("آزمون راهنمای خودشناسی","شناخت مقدماتی علاقه‌ها و شیوه یادگیری؛ بدون برچسب‌زدن",gold,this::interestQuiz);btn("بازگشت به صفحه اصلی",this::home);}
+
+ void dailyReview(){
+  base("آینه روزانه");gap(8);
+  para("این مرور برای یادگیری و رشد است، نه سرزنش خود. پاسخ‌ها در دفتر تجربه‌ها ذخیره می‌شوند.");
+  EditText good=edit("امروز چه کار خوبی انجام دادم؟","",2);
+  EditText learn=edit("امروز چه چیزی یاد گرفتم؟","",2);
+  EditText next=edit("فردا چه گام کوچک و واقع‌بینانه‌ای برمی‌دارم؟","",2);
+  root.addView(good);gap(8);root.addView(learn);gap(8);root.addView(next);
+  btn("ذخیره مرور امروز",()->{
+   String body="کار خوب امروز: "+good.getText().toString().trim()+"\nآموخته امروز: "+learn.getText().toString().trim()+"\nگام فردا: "+next.getText().toString().trim();
+   if(body.replace("کار خوب امروز: ","").replace("آموخته امروز: ","").replace("گام فردا: ","").trim().isEmpty()){new AlertDialog.Builder(this).setMessage("لطفاً دست‌کم یک پاسخ بنویس.").setPositiveButton("باشه",null).show();return;}
+   JSONArray a=arr("notes");JSONObject n=new JSONObject();try{n.put("title","آینه روزانه");n.put("body",body);n.put("date",date());a.put(n);save("notes",a);}catch(Exception e){}
+   new AlertDialog.Builder(this).setMessage("مرور امروز در دفتر تجربه‌ها ذخیره شد. قدم‌های کوچک هم ارزشمندند.").setPositiveButton("ادامه", (d,w)->growth()).show();
+  });
+  btn("بازگشت",this::growth);
+ }
+ RadioGroup choices(String question,String[] options,LinearLayout host){
+  TextView q=txt(question,16,ink,true);q.setPadding(0,12,0,4);host.addView(q);
+  RadioGroup g=new RadioGroup(this);g.setOrientation(1);
+  for(String option:options){RadioButton b=new RadioButton(this);b.setText(option);b.setTextSize(14);b.setTextColor(ink);g.addView(b);}
+  if(g.getChildCount()>0)((RadioButton)g.getChildAt(0)).setChecked(true);
+  host.addView(g);return g;
+ }
+ void interestQuiz(){
+  base("آزمون راهنمای خودشناسی");gap(6);
+  para("این پرسش‌نامه کوتاه فقط برای فکرکردن به علاقه‌های فعلی توست. نتیجه قطعی نیست و ممکن است با تجربه‌های تازه تغییر کند.");
+  LinearLayout form=new LinearLayout(this);form.setOrientation(1);
+  RadioGroup a=choices("۱. کدام فعالیت بیشتر برایت جذاب است؟",new String[]{"ساختن یا انجام کار عملی","خواندن، نوشتن و بررسی موضوع‌ها","کمک‌کردن و همکاری با دیگران","طراحی، هنر و ایده‌پردازی"},form);
+  RadioGroup b=choices("۲. وقتی موضوع تازه‌ای یاد می‌گیری، کدام روش را بیشتر می‌پسندی؟",new String[]{"تمرین و تجربه مستقیم","خواندن و یادداشت‌برداری","گفت‌وگو و توضیح‌دادن برای دیگران","تصویر، نمودار و نمونه خلاقانه"},form);
+  RadioGroup d=choices("۳. برای یک پروژه آزاد، کدام بخش را انتخاب می‌کنی؟",new String[]{"ساخت نمونه یا آزمایش","پژوهش و جمع‌آوری اطلاعات","هماهنگی و کار گروهی","طراحی ظاهر و ارائه ایده"},form);
+  ScrollView sc=new ScrollView(this);sc.addView(form);
+  root.addView(sc,new LinearLayout.LayoutParams(-1,620));
+  btn("دیدن جمع‌بندی",()->{
+   int[] scores=new int[4];RadioGroup[] groups={a,b,d};
+   for(RadioGroup g:groups){int ix=g.indexOfChild(g.findViewById(g.getCheckedRadioButtonId()));if(ix>=0&&ix<4)scores[ix]++;}
+   int best=0;for(int i=1;i<4;i++)if(scores[i]>scores[best])best=i;
+   String[] labels={"فعالیت‌های عملی و تجربه‌محور","یادگیری پژوهشی و نوشتاری","همکاری و ارتباط با دیگران","خلاقیت و طراحی"};
+   String result="در پاسخ‌های فعلی، گرایش بیشتری به «"+labels[best]+"» دیده می‌شود. این فقط یک سرنخ برای تجربه‌کردن فعالیت‌های گوناگون است؛ نه تعریف شخصیت یا محدودکردن انتخاب‌های آینده.";
+   db.edit().putString("last_quiz",result).putString("last_quiz_date",date()).apply();
+   new AlertDialog.Builder(this).setTitle("جمع‌بندی مقدماتی").setMessage(result+"\n\nپیشنهاد: یک فعالیت تازه از این حوزه را امتحان کن و ببین چقدر از آن لذت می‌بری.").setPositiveButton("ذخیره و بازگشت",(x,y)->growth()).setNegativeButton("فقط بستن",null).show();
+  });
+  String previous=db.getString("last_quiz","");
+  if(!previous.isEmpty())para("آخرین جمع‌بندی ("+db.getString("last_quiz_date","")+"): "+previous);
+  btn("پاک‌کردن نتیجه قبلی",()->{db.edit().remove("last_quiz").remove("last_quiz_date").apply();new AlertDialog.Builder(this).setMessage("نتیجه قبلی پاک شد.").setPositiveButton("باشه",null).show();});
+  btn("بازگشت",this::growth);
+ }
  void notes(){notes("");}
  void notes(String filter){
  base("دفتر تجربه‌های من");gap(8);
