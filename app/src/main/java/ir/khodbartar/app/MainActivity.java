@@ -95,15 +95,15 @@ public class MainActivity extends Activity {
   TextView logo=txt(mark,22,0xffffffff,true);
   logo.setGravity(Gravity.CENTER);
   logo.setBackground(circle);
-  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(44),dp(44));
-  lp.setMargins(0,0,dp(12),0);
+  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(44,dp(44));
+  lp.setMargins(0,0,12,0);
   line.addView(logo,lp);
   TextView title=txt(label+"  ↗",17,color,true);
   title.setGravity(Gravity.CENTER_VERTICAL);
-  line.addView(title,new LinearLayout.LayoutParams(0,dp(48),1));
-  line.setBackground(round(0xfff4f7fa,14));
+  line.addView(title,new LinearLayout.LayoutParams(0,48,1));
+  line.setBackground(bg(0xfff4f7fa,14));
   line.setOnClickListener(v->{try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)));}catch(Exception e){Toast.makeText(this,"امکان باز کردن پیوند وجود ندارد.",Toast.LENGTH_SHORT).show();}});
-  root.addView(line,new LinearLayout.LayoutParams(-1,dp(62)));
+  root.addView(line,new LinearLayout.LayoutParams(-1,62));
   gap(8);
  }
 
