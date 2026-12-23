@@ -83,7 +83,10 @@ public class MainActivity extends Activity {
  }
 
  void contact(){
-  base("انتقادات و پیشنهادات");gap(10);
+  base("انتقادات و پیشنهادات");
+  // فضای افقی بیشتر برای نمایش کامل دو ورودی پیام‌رسان
+  root.setPadding(8,24,8,28);
+  gap(10);
   para("شماره تماس و راه‌های پیام‌رسانی:");
   TextView number=txt("شماره تماس یا پیامک: 09354174937",19,green,true);number.setGravity(Gravity.CENTER);root.addView(number);gap(8);
   btn("تماس تلفنی",()->{try{startActivity(new Intent(Intent.ACTION_DIAL,android.net.Uri.parse("tel:09354174937")));}catch(Exception e){Toast.makeText(this,"برنامه تماس در دسترس نیست.",Toast.LENGTH_SHORT).show();}});
@@ -94,7 +97,7 @@ public class MainActivity extends Activity {
   messengerContainer.setOrientation(LinearLayout.HORIZONTAL);
   messengerContainer.setGravity(Gravity.CENTER);
   messengerContainer.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-  LinearLayout.LayoutParams messengerParams=new LinearLayout.LayoutParams(-1,116);
+  LinearLayout.LayoutParams messengerParams=new LinearLayout.LayoutParams(-1,104);
   messengerParams.topMargin=6;messengerParams.bottomMargin=10;
   root.addView(messengerContainer,messengerParams);
   messengerLink("ورود به ایتا","ا",0xffff8a00,"https://eitaa.com/Yafatematozzahraeshfaeelana");
@@ -106,24 +109,27 @@ public class MainActivity extends Activity {
 
  void messengerLink(String label,String mark,int color,String url){
   LinearLayout line=new LinearLayout(this);
-  line.setOrientation(LinearLayout.VERTICAL);
+  line.setOrientation(LinearLayout.HORIZONTAL);
   line.setGravity(Gravity.CENTER);
-  line.setPadding(8,10,8,10);
+  line.setPadding(5,8,5,8);
+  line.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
   ImageView logo=new ImageView(this);
   logo.setImageResource(url.contains("eitaa.com")?R.drawable.eitaa_logo:R.drawable.bale_logo);
   logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(58,58);
+  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(38,38);
   line.addView(logo,lp);
-  TextView title=txt(label+"  ↗",16,color,true);
+  TextView title=txt(url.contains("eitaa.com")?"ورود به ایتا":"ورود به بله",13,color,true);
   title.setGravity(Gravity.CENTER);
   title.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
-  LinearLayout.LayoutParams titleParams=new LinearLayout.LayoutParams(-1,-2);
-  titleParams.topMargin=5;
+  title.setMaxLines(2);
+  title.setIncludeFontPadding(true);
+  LinearLayout.LayoutParams titleParams=new LinearLayout.LayoutParams(0,-2,1f);
+  titleParams.leftMargin=3;
   line.addView(title,titleParams);
   GradientDrawable linkBg=bg(0xffffffff,16);linkBg.setStroke(3,color);line.setBackground(linkBg);line.setElevation(3);
   line.setOnClickListener(v->{try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)));}catch(Exception e){Toast.makeText(this,"امکان باز کردن پیوند وجود ندارد.",Toast.LENGTH_SHORT).show();}});
   LinearLayout.LayoutParams rowParams=new LinearLayout.LayoutParams(0,-1,1f);
-  rowParams.setMargins(5,2,5,2);
+  rowParams.setMargins(3,2,3,2);
   if(messengerContainer!=null)messengerContainer.addView(line,rowParams);
  }
  void confirmExit(){
