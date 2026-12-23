@@ -69,7 +69,7 @@ public class MainActivity extends Activity {
    EditText answer=edit("واژه‌هایی را که به یاد داری بنویس","",3);
    new AlertDialog.Builder(this).setTitle("یادآوری واژه‌ها").setMessage("هر تعداد واژه که به یاد داری بنویس؛ ترتیب مهم نیست.").setView(answer).setNegativeButton("انصراف",null).setPositiveButton("بررسی",(x,y)->{
     String a=answer.getText().toString();int count=0;for(String word:words)if(a.contains(word))count++;
-    String result="از پنج واژه، "+count+" واژه را پیدا کردی.\nواژه‌ها: "+shown+"\nاین فقط یک تمرین کوتاه حافظه است؛ می‌توانی دوباره امتحان کنی.";
+    String result="از پنج واژه، "+count+" واژه را پیدا کردی.\nواژه‌ها: "+displayWords+"\nاین فقط یک تمرین کوتاه حافظه است؛ می‌توانی دوباره امتحان کنی.";
     db.edit().putString("last_memory_result",result).apply();
     new AlertDialog.Builder(this).setTitle("نتیجه تمرین").setMessage(result).setPositiveButton("دوباره", (u,v)->memoryGame()).setNegativeButton("پایان",(u,v)->games()).show();
    }).show();
