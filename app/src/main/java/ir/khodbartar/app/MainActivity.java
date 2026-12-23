@@ -89,12 +89,9 @@ public class MainActivity extends Activity {
   line.setOrientation(LinearLayout.HORIZONTAL);
   line.setGravity(Gravity.CENTER_VERTICAL);
   line.setPadding(12,8,12,8);
-  android.graphics.drawable.GradientDrawable circle=new android.graphics.drawable.GradientDrawable();
-  circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-  circle.setColor(color);
-  TextView logo=txt(mark,22,0xffffffff,true);
-  logo.setGravity(Gravity.CENTER);
-  logo.setBackground(circle);
+  ImageView logo=new ImageView(this);
+  logo.setImageResource(url.contains("eitaa.com")?R.drawable.eitaa_logo:R.drawable.bale_logo);
+  logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(44,44);
   lp.setMargins(0,0,12,0);
   line.addView(logo,lp);
