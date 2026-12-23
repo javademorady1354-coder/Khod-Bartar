@@ -110,16 +110,41 @@ public class MainActivity extends Activity {
   }).show();
  }
  void knowledgeQuiz(){
-  final String[] questions={"اگر متوجه اشتباه خود شدیم، کدام کار سازنده‌تر است؟","یک هدف کاربردی چه ویژگی‌ای دارد؟","برای یادگیری فعال کدام روش مفیدتر است؟"};
-  final String[][] options={{"پنهان‌کردن آن","پذیرفتن سهم خود و تلاش برای جبران","سرزنش خود برای همیشه"},{"کاملاً مبهم باشد","فقط به نتیجه دیگران وابسته باشد","روشن، شدنی و زمان‌مند باشد"},{"فقط چند بار نگاه‌کردن","بازگوکردن مطلب با زبان خود","هم‌زمان انجام چند کار"}};
-  final int[] correct={1,2,1};final int[] score={0};
-  quizQuestion(0,score,questions,options,correct);
+  final String[][] questions={
+   {"اگر متوجه اشتباه خود شدیم، کدام کار سازنده‌تر است؟","یک هدف کاربردی چه ویژگی‌ای دارد؟","برای یادگیری فعال کدام روش مفیدتر است؟"},
+   {"وقتی از کسی بازخورد می‌گیریم، چه واکنشی کمک‌کننده‌تر است؟","برای انجام یک هدف بزرگ، از کجا بهتر است شروع کنیم؟","اگر برنامه‌ای عملی نبود، چه کنیم؟"},
+   {"هنگام اختلاف‌نظر، کدام رفتار گفت‌وگو را بهتر می‌کند؟","برای مدیریت زمان، کدام کار مفیدتر است؟","وقتی عصبانی هستیم، چه کاری به تصمیم بهتر کمک می‌کند؟"},
+   {"برای تقویت تمرکز هنگام مطالعه چه روشی مناسب‌تر است؟","کدام روش به یادسپاری بهتر کمک می‌کند؟","استراحت کوتاه در برنامه یادگیری چه نقشی دارد؟"},
+   {"وقتی دو راه پیش رو داریم، چه روشی برای تصمیم‌گیری بهتر است؟","مسئولیت‌پذیری در کارهای کوچک یعنی چه؟","رشد پایدار معمولاً با کدام رویکرد همراه است؟"}
+  };
+  final String[][][] options={
+   {{"پنهان‌کردن آن","پذیرفتن سهم خود و تلاش برای جبران","سرزنش خود برای همیشه"},{"کاملاً مبهم باشد","فقط به نتیجه دیگران وابسته باشد","روشن، شدنی و زمان‌مند باشد"},{"فقط چند بار نگاه‌کردن","بازگوکردن مطلب با زبان خود","هم‌زمان انجام چند کار"}},
+   {{"ردکردن فوری هر نقد","شنیدن، بررسی و انتخاب نکته مفید","پذیرفتن همه حرف‌ها بدون فکر"},{"منتظرماندن تا شرایط کامل شود","تقسیم آن به گام‌های کوچک","انجام همه کارها در یک روز"},{"اصرار بر همان روش","کنارگذاشتن همیشگی هدف","بازبینی و اصلاح برنامه"}},
+   {{"قطع‌کردن صحبت طرف مقابل","شنیدن دیدگاه و بیان محترمانه نظر","بلندتر صحبت‌کردن"},{"انجام کارها بدون اولویت","مشخص‌کردن کارهای مهم و زمان آن‌ها","موکول‌کردن همه کارها به آخر روز"},{"پاسخ فوری در اوج عصبانیت","مکث و آرام‌شدن پیش از پاسخ","نادیده‌گرفتن همیشگی مسئله"}},
+   {{"حذف همه استراحت‌ها","مطالعه با وقفه‌های کوتاه و هدف روشن","بازکردن چند برنامه هم‌زمان"},{"مرور فعال و یادآوری از حافظه","فقط خواندن سریع و پیوسته","تغییر موضوع در هر دقیقه"},{"استراحت همیشه یادگیری را مختل می‌کند","استراحت مناسب به بازیابی توجه کمک می‌کند","استراحت یعنی کنارگذاشتن هدف"}},
+   {{"بررسی پیامدها و اطلاعات و انتخاب آگاهانه","انتخاب فقط بر اساس عجله","سپردن همه تصمیم‌ها به دیگران"},{"انجام فقط کارهای بزرگ","پذیرفتن سهم خود و پیگیری تعهدها","نادیده‌گرفتن قول‌های کوچک"},{"تغییر ناگهانی و بی‌برنامه","تمرین پیوسته و اصلاح تدریجی","مقایسه دائمی خود با دیگران"}}
+  };
+  final int[][] correct={{1,2,1},{1,1,2},{1,1,1},{1,0,1},{0,1,1}};
+  final String[] titles={"پایه‌های خودسازی","هدف‌گذاری و بازخورد","اخلاق و مدیریت رفتار","یادگیری و تمرکز","تصمیم‌گیری و رشد پایدار"};
+  final int unlocked=Math.max(0,Math.min(4,db.getInt("knowledge_unlocked_stage",0)));
+  base("آزمون چندمرحله‌ای خودسازی");gap(8);
+  para("آزمون در پنج مرحله طراحی شده است. هر مرحله سه پرسش دارد؛ با پاسخ‌دادن به پرسش‌ها، مرحله بعدی باز می‌شود. هدف، یادگیری است نه رقابت.");
+  for(int i=0;i<5;i++){final int stage=i;boolean open=i<=unlocked;card("مرحله "+(i+1)+": "+titles[i],open?"۳ پرسش آموزشی • آماده شروع": "پس از تکمیل مرحله قبلی باز می‌شود",open?green:gold,()->{if(stage<=db.getInt("knowledge_unlocked_stage",0))quizQuestion(0,stage,new int[]{0},questions,options,correct,titles);});}
+  btn("بازگشت به بازی‌ها",this::games);
  }
- void quizQuestion(int index,int[] score,String[] questions,String[][] options,int[] correct){
-  if(index>=questions.length){String msg="پاسخ درست: "+score[0]+" از "+questions.length+"\nاین آزمون کوتاه برای مرور آموخته‌هاست؛ اگر پرسشی دشوار بود، درس مربوط را دوباره بخوان.";new AlertDialog.Builder(this).setTitle("پایان آزمون").setMessage(msg).setPositiveButton("بازگشت به بازی‌ها",(d,w)->games()).show();return;}
+ void quizQuestion(int index,int stage,int[] score,String[][] questions,String[][][] options,int[][] correct,String[] titles){
+  if(index>=questions[stage].length){
+   int earned=score[0];int unlocked=db.getInt("knowledge_unlocked_stage",0);
+   if(earned>=2&&stage<4){db.edit().putInt("knowledge_unlocked_stage",Math.max(unlocked,stage+1)).apply();}
+   String msg="نتیجه مرحله "+(stage+1)+": "+earned+" از ۳ پاسخ درست.";
+   if(earned>=2&&stage<4)msg+="\nمرحله بعدی باز شد.";
+   else if(stage==4&&earned>=2)msg+="\nآفرین! همه مراحل را به پایان رساندی.";
+   else msg+="\nبرای بازشدن مرحله بعد، این مرحله را دوباره تمرین کن و دست‌کم ۲ پاسخ درست بده.";
+   new AlertDialog.Builder(this).setTitle("پایان "+titles[stage]).setMessage(msg).setPositiveButton(stage<4?"ادامه":"پایان",(d,w)->knowledgeQuiz()).setNegativeButton("تکرار مرحله",(d,w)->quizQuestion(0,stage,new int[]{0},questions,options,correct,titles)).show();return;
+  }
   final int[] selected={-1};RadioGroup g=new RadioGroup(this);g.setOrientation(1);
-  for(int i=0;i<options[index].length;i++){RadioButton b=new RadioButton(this);b.setText(options[index][i]);b.setTextColor(ink);b.setId(View.generateViewId());g.addView(b);}
-  new AlertDialog.Builder(this).setTitle("پرسش "+(index+1)+" از "+questions.length).setMessage(questions[index]).setView(g).setNegativeButton("خروج",(d,w)->games()).setPositiveButton("ثبت پاسخ",(d,w)->{int id=g.getCheckedRadioButtonId();for(int i=0;i<g.getChildCount();i++)if(g.getChildAt(i).getId()==id)selected[0]=i;if(selected[0]<0){new AlertDialog.Builder(this).setMessage("لطفاً یک گزینه را انتخاب کن.").setPositiveButton("باشه",(x,y)->quizQuestion(index,score,questions,options,correct)).show();return;}if(selected[0]==correct[index])score[0]++;quizQuestion(index+1,score,questions,options,correct);}).show();
+  for(int i=0;i<options[stage][index].length;i++){RadioButton b=new RadioButton(this);b.setText(options[stage][index][i]);b.setTextColor(ink);b.setId(View.generateViewId());g.addView(b);}
+  new AlertDialog.Builder(this).setTitle("مرحله "+(stage+1)+" • پرسش "+(index+1)+" از ۳").setMessage(questions[stage][index]).setView(g).setNegativeButton("خروج",(d,w)->knowledgeQuiz()).setPositiveButton("ثبت پاسخ",(d,w)->{int id=g.getCheckedRadioButtonId();for(int i=0;i<g.getChildCount();i++)if(g.getChildAt(i).getId()==id)selected[0]=i;if(selected[0]<0){new AlertDialog.Builder(this).setMessage("لطفاً یک گزینه را انتخاب کن.").setPositiveButton("باشه",(x,y)->quizQuestion(index,stage,score,questions,options,correct,titles)).show();return;}boolean right=selected[0]==correct[stage][index];if(right)score[0]++;new AlertDialog.Builder(this).setTitle(right?"پاسخ درست":"پاسخ را دوباره بررسی کن").setMessage(right?"آفرین؛ این انتخاب با مهارت موردنظر سازگار است.":"پاسخ مناسب: "+options[stage][index][correct[stage][index]]).setPositiveButton("پرسش بعدی",(x,y)->quizQuestion(index+1,stage,score,questions,options,correct,titles)).show();}).show();
  }
 
  void section(String title,String intro,String[] items){base(title);gap(15);para(intro);for(String x:items)card(x,"برای این موضوع یک تجربه یا گام عملی ثبت کن.",green,()->notes());btn("بازگشت",this::home);}
