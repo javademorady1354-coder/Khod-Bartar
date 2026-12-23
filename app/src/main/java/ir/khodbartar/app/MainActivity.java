@@ -232,19 +232,48 @@ public class MainActivity extends Activity {
  }
  void growthOverview(){
   base("نمای کلی مسیر رشد");gap(8);
-  JSONArray paths=assetObject("lessons.json").optJSONArray("paths");int totalLessons=0,doneLessons=0;
-  if(paths!=null)for(int i=0;i<paths.length();i++){JSONObject path=paths.optJSONObject(i);if(path==null)continue;JSONArray ls=path.optJSONArray("lessons");if(ls==null)continue;for(int j=0;j<ls.length();j++){JSONObject lesson=ls.optJSONObject(j);if(lesson==null)continue;totalLessons++;if(db.getBoolean("lesson_done_"+lesson.optString("id"),false))doneLessons++;}}
-  JSONArray notes=arr("notes"),goals=arr("goals"),works=arr("works");int doneGoals=0,doneWorks=0;
-  for(int i=0;i<goals.length();i++){JSONObject g=goals.optJSONObject(i);if(g!=null&&g.optBoolean("done"))doneGoals++;}
-  for(int i=0;i<works.length();i++){JSONObject w=works.optJSONObject(i);if(w!=null&&w.optBoolean("done"))doneWorks++;}
-  int challengeDone=0;for(int i=0;i<7;i++)if(db.getBoolean("challenge_day_"+i,false))challengeDone++;
-  growthMetric("درس‌های آموخته‌شده",doneLessons,totalLessons);
-  para("یادداشت‌ها و تجربه‌ها: "+notes.length()+" یادداشت ثبت‌شده");
-  growthMetric("هدف‌های انجام‌شده",doneGoals,goals.length());
-  growthMetric("دستاوردهای تکمیل‌شده",doneWorks,works.length());
-  growthMetric("چالش هفت‌روزه",challengeDone,7);
-  para("این نمودارها فقط برای مرور مسیر شخصی توست. لازم نیست همه بخش‌ها را کامل کنی یا با فرد دیگری مقایسه شوی؛ هر گام کوچک و واقع‌بینانه ارزشمند است.");
+  para("گزارش هر محور را جداگانه ببین. اعداد فقط وضعیت ثبت‌شده در همین دستگاه را نشان می‌دهند.");
+  card("۱. محاسبه نفس و خودسازی","گزارش درس‌ها و تمرین‌های این مسیر",green,()->axisReport("self_accountability"));
+  card("۲. خودشناسی و شکوفایی استعدادها","گزارش درس‌های شناخت علاقه‌ها و توانایی‌ها",gold,()->axisReport("discover_strengths"));
+  card("۳. مرکز رشد من","یادداشت‌ها، هدف‌ها و چالش هفت‌روزه",green,()->axisReport("personal_growth"));
+  card("۴. تولید اثر","ایده‌ها، پروژه‌ها و دستاوردهای ثبت‌شده",gold,()->axisReport("production"));
+  para("این گزارش‌ها برای مرور مسیر شخصی‌اند؛ نه مقایسه با دیگران و نه سنجش ارزش انسان. هر بخش را می‌توانی با گام‌های کوچک پیش ببری.");
   btn("بازگشت به مرکز رشد",this::growth);
+ }
+ void axisReport(String axis){
+  JSONArray notes=arr("notes"),goals=arr("goals"),works=arr("works");
+  if("self_accountability".equals(axis)||"discover_strengths".equals(axis)){
+   JSONObject path=findPath(axis);JSONArray ls=path.optJSONArray("lessons");int total=ls==null?0:ls.length(),done=0;
+   if(ls!=null)for(int i=0;i<ls.length();i++){JSONObject lesson=ls.optJSONObject(i);if(lesson!=null&&db.getBoolean("lesson_done_"+lesson.optString("id"),false))done++;}
+   base(path.optString("title","گزارش مسیر"));gap(8);
+   para("روایت محوری: «"+path.optString("hadith","")+"»");
+   growthMetric("درس‌های ثبت‌شده به‌عنوان آموخته‌شده",done,total);
+   para("درس‌های باقی‌مانده: "+Math.max(0,total-done)+" از "+total);
+   para("پیشنهاد: یک درس را انتخاب کن، تمرینش را انجام بده و برداشت خود را در دفتر تجربه‌ها ثبت کن.");
+   btn("رفتن به درس‌های این مسیر",()->lessonList(axis));
+  }else if("personal_growth".equals(axis)){
+   int doneGoals=0,challengeDone=0;
+   for(int i=0;i<goals.length();i++){JSONObject g=goals.optJSONObject(i);if(g!=null&&g.optBoolean("done"))doneGoals++;}
+   for(int i=0;i<7;i++)if(db.getBoolean("challenge_day_"+i,false))challengeDone++;
+   base("گزارش مرکز رشد من");gap(8);
+   growthMetric("هدف‌های انجام‌شده",doneGoals,goals.length());
+   growthMetric("تمرین‌های چالش هفت‌روزه",challengeDone,7);
+   para("یادداشت‌ها و تجربه‌های ثبت‌شده: "+notes.length());
+   para("هدف‌های در حال پیگیری: "+Math.max(0,goals.length()-doneGoals));
+   btn("بازکردن دفتر تجربه‌ها",this::notes);
+   btn("بازکردن هدف‌ها",this::goals);
+   btn("بازکردن چالش هفت‌روزه",this::challenge);
+  }else{
+   int doneWorks=0;
+   for(int i=0;i<works.length();i++){JSONObject w=works.optJSONObject(i);if(w!=null&&w.optBoolean("done"))doneWorks++;}
+   base("گزارش تولید اثر");gap(8);
+   growthMetric("دستاوردهای تکمیل‌شده",doneWorks,works.length());
+   para("کل ایده‌ها و آثار ثبت‌شده: "+works.length());
+   para("موارد در حال پیگیری: "+Math.max(0,works.length()-doneWorks));
+   para("هر اثر می‌تواند با یک ایده کوچک آغاز شود؛ ثبت ایده به‌تنهایی هم گام نخست ارزشمندی است.");
+   btn("رفتن به کارنامه دستاوردها",this::production);
+  }
+  btn("بازگشت به گزارش چهار محور",this::growthOverview);
  }
  void dailyReview(){
   base("آینه روزانه");gap(8);
