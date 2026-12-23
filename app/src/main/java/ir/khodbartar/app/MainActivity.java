@@ -11,7 +11,7 @@ import java.util.*;
 
 public class MainActivity extends Activity {
  int ink=Color.rgb(28,48,44), green=Color.rgb(28,91,73), gold=Color.rgb(151,105,38), paper=Color.rgb(247,247,241), lineColor=Color.rgb(220,224,220); float textScale=1f;
- LinearLayout root; SharedPreferences db;
+ LinearLayout root; LinearLayout messengerContainer; SharedPreferences db;
  public void onCreate(Bundle b){super.onCreate(b);db=getSharedPreferences("khodbartar",0);textScale=db.getFloat("text_scale",1f);paper=db.getInt("paper_color",Color.rgb(247,247,241));ink=db.getInt("ink_color",Color.rgb(28,48,44));lineColor=db.getInt("line_color",Color.rgb(220,224,220));getWindow().setStatusBarColor(green);getWindow().setNavigationBarColor(ink);home();}
  GradientDrawable bg(int c,int r){GradientDrawable d=new GradientDrawable();d.setColor(c);d.setCornerRadius(r);return d;}
  TextView txt(String s,int z,int c,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(z*textScale);t.setTextColor(c);t.setGravity(Gravity.RIGHT);t.setTextDirection(View.TEXT_DIRECTION_RTL);t.setTypeface(Typeface.create("sans-serif",bold?1:0));t.setLineSpacing(5,1);return t;}
@@ -46,16 +46,16 @@ public class MainActivity extends Activity {
   base("خودِ برتر");gap(12);
   TextView slogan=txt("از شناخت خویش تا ساختن خویش",17,green,true);slogan.setGravity(17);root.addView(slogan);gap(10);
   para("همراهی برای شناخت بهتر خود، انتخاب آگاهانه و رشد قدم‌به‌قدم.");
-  card("گنجینه حکمت‌ها","شرح، داستان‌ها و تمرین‌های دو حدیث محوری",gold,this::hadithLibrary);
-  card("۱. محاسبه نفس و خودسازی","آینه روزانه، شناخت عادت‌ها و تصمیم‌های بهتر",green,()->lessonList("self_accountability"));
-  card("۲. خودشناسی و شکوفایی استعدادها","شناخت علاقه‌ها، توانایی‌ها، تفکر و خلاقیت",gold,()->lessonList("discover_strengths"));
-  card("داستان‌های کوتاه","روایت‌های ساده برای فکرکردن و یادگیری",gold,this::stories);
-  card("چالش هفت‌روزه","تمرین‌های کوتاه برای ساختن عادت‌های خوب",green,this::challenge);
-  card("باشگاه بازی و آزمون","تمرین حافظه، دقت و دانسته‌های کاربردی",gold,this::games);
-  card("مرکز رشد من","دفتر تجربه‌ها، هدف‌ها و پیگیری پیشرفت",ink,this::growth);
-  card("۴. تولید اثر","تبدیل آموخته‌ها و توانایی‌ها به پروژه و دستاورد مفید",gold,this::production);
-  card("شناسنامه و تقدیم اثر","نام تولیدکننده، تاریخ آغاز و متن تقدیم‌نامه",green,this::dedication);
-  card("انتقادات و پیشنهادات","تماس یا پیامک و راه‌های ارتباط در ایتا و بله",ink,this::contact);
+  card("۱. گنجینه حکمت‌ها","شرح، داستان‌ها و تمرین‌های دو حدیث محوری",gold,this::hadithLibrary);
+  card("۲. محاسبه نفس و خودسازی","آینه روزانه، شناخت عادت‌ها و تصمیم‌های بهتر",green,()->lessonList("self_accountability"));
+  card("۳. خودشناسی و شکوفایی استعدادها","شناخت علاقه‌ها، توانایی‌ها، تفکر و خلاقیت",gold,()->lessonList("discover_strengths"));
+  card("۴. داستان‌های کوتاه","روایت‌های ساده برای فکرکردن و یادگیری",gold,this::stories);
+  card("۵. چالش هفت‌روزه","تمرین‌های کوتاه برای ساختن عادت‌های خوب",green,this::challenge);
+  card("۶. باشگاه بازی و آزمون","تمرین حافظه، دقت و دانسته‌های کاربردی",gold,this::games);
+  card("۷. مرکز رشد من","دفتر تجربه‌ها، هدف‌ها و پیگیری پیشرفت",ink,this::growth);
+  card("۸. تولید اثر","تبدیل آموخته‌ها و توانایی‌ها به پروژه و دستاورد مفید",gold,this::production);
+  card("۹. شناسنامه و تقدیم اثر","نام تولیدکننده، تاریخ آغاز و متن تقدیم‌نامه",green,this::dedication);
+  card("۱۰. انتقادات و پیشنهادات","تماس یا پیامک و راه‌های ارتباط در ایتا و بله",ink,this::contact);
   btn("تنظیمات",this::settings);
   btn("خروج از برنامه",this::confirmExit);
  }
@@ -90,32 +90,42 @@ public class MainActivity extends Activity {
   btn("ارسال پیامک",()->{try{startActivity(new Intent(Intent.ACTION_SENDTO,android.net.Uri.parse("smsto:09354174937")));}catch(Exception e){Toast.makeText(this,"برنامه پیامک در دسترس نیست.",Toast.LENGTH_SHORT).show();}});
   gap(12);
   para("شناسه: Yafatematozzahraeshfaeelana");
+  messengerContainer=new LinearLayout(this);
+  messengerContainer.setOrientation(LinearLayout.HORIZONTAL);
+  messengerContainer.setGravity(Gravity.CENTER);
+  messengerContainer.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+  LinearLayout.LayoutParams messengerParams=new LinearLayout.LayoutParams(-1,116);
+  messengerParams.topMargin=6;messengerParams.bottomMargin=10;
+  root.addView(messengerContainer,messengerParams);
   messengerLink("ورود به ایتا","ا",0xffff8a00,"https://eitaa.com/Yafatematozzahraeshfaeelana");
   messengerLink("ورود به بله","ب",0xff1976d2,"https://ble.ir/Yafatematozzahraeshfaeelana");
+  messengerContainer=null;
   btn("کپی شناسه",()->{try{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);cm.setPrimaryClip(android.content.ClipData.newPlainText("شناسه ارتباط","Yafatematozzahraeshfaeelana"));Toast.makeText(this,"شناسه کپی شد.",Toast.LENGTH_SHORT).show();}catch(Exception e){}});
   btn("بازگشت به صفحه اصلی",this::home);
  }
 
  void messengerLink(String label,String mark,int color,String url){
   LinearLayout line=new LinearLayout(this);
-  line.setOrientation(LinearLayout.HORIZONTAL);
-  line.setGravity(Gravity.CENTER_VERTICAL);
-  line.setPadding(12,8,12,8);
+  line.setOrientation(LinearLayout.VERTICAL);
+  line.setGravity(Gravity.CENTER);
+  line.setPadding(8,10,8,10);
   ImageView logo=new ImageView(this);
   logo.setImageResource(url.contains("eitaa.com")?R.drawable.eitaa_logo:R.drawable.bale_logo);
   logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(44,44);
-  lp.setMargins(0,0,12,0);
+  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(58,58);
   line.addView(logo,lp);
-  TextView title=txt(label+"  ↗",17,color,true);
-  title.setGravity(Gravity.CENTER_VERTICAL);
-  line.addView(title,new LinearLayout.LayoutParams(0,48,1));
-  GradientDrawable linkBg=bg(0xffffffff,14);linkBg.setStroke(3,color);line.setBackground(linkBg);line.setElevation(2);
+  TextView title=txt(label+"  ↗",16,color,true);
+  title.setGravity(Gravity.CENTER);
+  title.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+  LinearLayout.LayoutParams titleParams=new LinearLayout.LayoutParams(-1,-2);
+  titleParams.topMargin=5;
+  line.addView(title,titleParams);
+  GradientDrawable linkBg=bg(0xffffffff,16);linkBg.setStroke(3,color);line.setBackground(linkBg);line.setElevation(3);
   line.setOnClickListener(v->{try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)));}catch(Exception e){Toast.makeText(this,"امکان باز کردن پیوند وجود ندارد.",Toast.LENGTH_SHORT).show();}});
-  LinearLayout.LayoutParams rowParams=new LinearLayout.LayoutParams(-1,66);rowParams.topMargin=4;root.addView(line,rowParams);
-  gap(8);
+  LinearLayout.LayoutParams rowParams=new LinearLayout.LayoutParams(0,-1,1f);
+  rowParams.setMargins(5,2,5,2);
+  if(messengerContainer!=null)messengerContainer.addView(line,rowParams);
  }
-
  void confirmExit(){
   new AlertDialog.Builder(this).setTitle("خروج از برنامه")
    .setMessage("آیا می‌خواهید از خودِ برتر خارج شوید؟")
