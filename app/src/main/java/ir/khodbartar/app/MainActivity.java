@@ -42,7 +42,7 @@ public class MainActivity extends Activity {
  return new int[]{jy,jm,jd};
  }
  EditText edit(String hint,String value,int lines){EditText e=new EditText(this);e.setHint(hint);e.setText(value);e.setMinLines(lines);e.setGravity(Gravity.TOP|Gravity.RIGHT);e.setTextDirection(View.TEXT_DIRECTION_RTL);e.setPadding(18,12,18,12);e.setBackground(bg(Color.WHITE,14));return e;}
- void home(){base("خودِ برتر");gap(12);TextView s=txt("از شناخت خویش تا ساختن خویش",17,green,true);s.setGravity(17);root.addView(s);gap(10);para("همراهی برای شناخت بهتر خود، انتخاب آگاهانه و رشد قدم‌به‌قدم.");card("۱. محاسبه نفس و خودسازی","آینه روزانه، شناخت عادت‌ها و تصمیم‌های بهتر",green,()->lessonList("self_accountability"));card("۲. خودشناسی و شکوفایی استعدادها","شناخت علاقه‌ها، توانایی‌ها، تفکر و خلاقیت",gold,()->lessonList("discover_strengths"));card("داستان‌های کوتاه","روایت‌های ساده برای فکرکردن و یادگیری",gold,this::stories);card("چالش هفت‌روزه","تمرین‌های کوتاه برای ساختن عادت‌های خوب",green,this::challenge);card("باشگاه بازی و آزمون","تمرین حافظه، دقت و دانسته‌های کاربردی",gold,this::games);card("مرکز رشد من","دفتر تجربه‌ها، هدف‌ها و پیگیری پیشرفت",ink,this::growth);}
+ void home(){base("خودِ برتر");gap(12);TextView s=txt("از شناخت خویش تا ساختن خویش",17,green,true);s.setGravity(17);root.addView(s);gap(10);para("همراهی برای شناخت بهتر خود، انتخاب آگاهانه و رشد قدم‌به‌قدم.");card("۱. محاسبه نفس و خودسازی","آینه روزانه، شناخت عادت‌ها و تصمیم‌های بهتر",green,()->lessonList("self_accountability"));card("۲. خودشناسی و شکوفایی استعدادها","شناخت علاقه‌ها، توانایی‌ها، تفکر و خلاقیت",gold,()->lessonList("discover_strengths"));card("داستان‌های کوتاه","روایت‌های ساده برای فکرکردن و یادگیری",gold,this::stories);card("چالش هفت‌روزه","تمرین‌های کوتاه برای ساختن عادت‌های خوب",green,this::challenge);card("باشگاه بازی و آزمون","تمرین حافظه، دقت و دانسته‌های کاربردی",gold,this::games);card("مرکز رشد من","دفتر تجربه‌ها، هدف‌ها و پیگیری پیشرفت",ink,this::growth);card("۴. تولید اثر","تبدیل آموخته‌ها و توانایی‌ها به پروژه و دستاورد مفید",gold,this::production);card("شناسنامه و تقدیم اثر","نام تولیدکننده، تاریخ آغاز و تقدیم‌نامه",green,this::dedication);}
 
  JSONObject assetObject(String name){try{java.io.InputStream in=getAssets().open(name);java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();byte[] b=new byte[4096];int n;while((n=in.read(b))>0)out.write(b,0,n);in.close();return new JSONObject(out.toString("UTF-8"));}catch(Exception e){return new JSONObject();}}
  JSONArray assetArray(String name){try{java.io.InputStream in=getAssets().open(name);java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();byte[] b=new byte[4096];int n;while((n=in.read(b))>0)out.write(b,0,n);in.close();return new JSONArray(out.toString("UTF-8"));}catch(Exception e){return new JSONArray();}}
@@ -147,8 +147,64 @@ public class MainActivity extends Activity {
   new AlertDialog.Builder(this).setTitle("مرحله "+(stage+1)+" • پرسش "+(index+1)+" از ۳").setMessage(questions[stage][index]).setView(g).setNegativeButton("خروج",(d,w)->knowledgeQuiz()).setPositiveButton("ثبت پاسخ",(d,w)->{int id=g.getCheckedRadioButtonId();for(int i=0;i<g.getChildCount();i++)if(g.getChildAt(i).getId()==id)selected[0]=i;if(selected[0]<0){new AlertDialog.Builder(this).setMessage("لطفاً یک گزینه را انتخاب کن.").setPositiveButton("باشه",(x,y)->quizQuestion(index,stage,score,questions,options,correct,titles)).show();return;}boolean right=selected[0]==correct[stage][index];if(right)score[0]++;new AlertDialog.Builder(this).setTitle(right?"پاسخ درست":"پاسخ را دوباره بررسی کن").setMessage(right?"آفرین؛ این انتخاب با مهارت موردنظر سازگار است.":"پاسخ مناسب: "+options[stage][index][correct[stage][index]]).setPositiveButton("پرسش بعدی",(x,y)->quizQuestion(index+1,stage,score,questions,options,correct,titles)).show();}).show();
  }
 
+
+ void dedication(){
+  base("شناسنامه و تقدیم اثر");gap(10);
+  TextView name=txt("خودِ برتر",27,green,true);name.setGravity(Gravity.CENTER);root.addView(name);
+  TextView slogan=txt("از شناخت خویش تا ساختن خویش",16,gold,true);slogan.setGravity(Gravity.CENTER);root.addView(slogan);gap(12);
+  para("نام اثر: خودِ برتر");
+  para("شعار: از شناخت خویش تا ساختن خویش");
+  para("تولیدکننده: جواد مرادی طیولا");
+  para("تاریخ آغاز: ۱۳ رجب ۱۴۴۸ هجری قمری، برابر با ۲ دی ۱۴۰۵ هجری شمسی.");
+  para("بسم الله الرحمن الرحیم\n\nسپاس و ستایش خدای منان را که توفیق آغاز این اثر را در روز مبارک ۱۳ رجب، سالروز میلاد باسعادت مولای متقیان، امیرالمؤمنین علی علیه‌السلام، به این بنده عطا فرمود. خداوند را شاکرم که فرصت آغاز این گام فرهنگی و تربیتی را نصیبم کرد.");
+  para("تقدیم به روح بلند رهبر شهیدم، ارواح پاک همه شهدای جنگ تحمیلی، روح پدر عزیزم، مادر عزیزم، همسر عزیزم، خواهر عزیزم و همه درگذشتگانی که در نظر دارم.");
+  para("از درگاه خداوند مهربان مسئلت دارم که همه آنان را مشمول رحمت و مغفرت خویش قرار دهد و بر سر سفره کرامت مولای موحدان، حضرت امیرالمؤمنین علی علیه‌السلام، مهمان فرماید.");
+  para("اللهم اغفر لهم وارحمهم، وأسكنهم فسيح جناتك.");
+  para("خدایا این اثر را خالصانه، مفید و ماندگار قرار بده و آن را وسیله‌ای برای رشد انسان‌ها و خدمت به بندگانت بگردان.");
+  btn("بازگشت به صفحه اصلی",this::home);
+ }
+ void production(){
+  base("تولید اثر");gap(8);
+  para("در این بخش، آموخته‌ها و توانایی‌ها به ایده، پروژه و دستاورد تبدیل می‌شوند. هدف، اثرگذاری مفید و رشد تدریجی است؛ نه رقابت با دیگران.");
+  card("۱. ایده‌پردازی","یک نیاز یا مسئله را ببین و برای آن راه‌حل پیشنهاد کن.",green,()->newWork("ایده و پیشنهاد"));
+  card("۲. اثر علمی و نوشتاری","مقاله، داستان، یادداشت پژوهشی یا محتوای آموزشی تولید کن.",gold,()->newWork("اثر علمی و نوشتاری"));
+  card("۳. اثر هنری و خلاق","طرح، تصویر، اثر هنری یا ایده خلاقانه ثبت کن.",green,()->newWork("اثر هنری و خلاق"));
+  card("۴. پروژه و ابزار کاربردی","یک ابزار، برنامه یا پروژه کوچک و مفید بساز.",gold,()->newWork("پروژه و ابزار کاربردی"));
+  card("۵. خدمت و اثر اجتماعی","برای بهبود یک موقعیت یا کمک به دیگران، اقدام عملی طراحی کن.",green,()->newWork("خدمت و اثر اجتماعی"));
+  gap(4);para("کارنامه دستاوردهای من");
+  JSONArray works=arr("works");
+  if(works.length()==0)para("هنوز اثری ثبت نکرده‌ای. می‌توانی با یک ایده کوچک شروع کنی.");
+  for(int i=works.length()-1;i>=0;i--){
+   JSONObject w=works.optJSONObject(i);if(w==null)continue;final int ix=i;
+   String state=w.optBoolean("done")?"✓ تکمیل‌شده":"در حال پیگیری";
+   card(w.optString("title","اثر بدون عنوان"),w.optString("category","")+" • "+w.optString("date","")+" • "+state,green,()->workMenu(ix));
+  }
+  btn("بازگشت به مرکز رشد",this::growth);
+ }
+ void newWork(String category){
+  LinearLayout form=new LinearLayout(this);form.setPadding(18,8,18,4);form.setOrientation(1);
+  EditText title=edit("عنوان ایده یا اثر","",1);
+  EditText description=edit("شرح ایده، هدف، مراحل یا نتیجه مورد انتظار","",4);
+  form.addView(title);form.addView(description);
+  new AlertDialog.Builder(this).setTitle("ثبت "+category).setView(form).setNegativeButton("انصراف",null).setPositiveButton("ذخیره",(d,w)->{
+   String t=title.getText().toString().trim();String body=description.getText().toString().trim();
+   if(t.isEmpty()){new AlertDialog.Builder(this).setMessage("برای اثر خود یک عنوان بنویس.").setPositiveButton("باشه",null).show();return;}
+   JSONArray a=arr("works");JSONObject item=new JSONObject();
+   try{item.put("title",t);item.put("description",body);item.put("category",category);item.put("date",date());item.put("done",false);a.put(item);save("works",a);}catch(Exception e){}
+   new AlertDialog.Builder(this).setMessage("اثر در کارنامه شخصی تو ثبت شد. هر گام کوچک می‌تواند آغاز یک دستاورد ارزشمند باشد.").setPositiveButton("ادامه",(x,y)->production()).show();
+  }).show();
+ }
+ void workMenu(int i){
+  JSONArray a=arr("works");JSONObject w=a.optJSONObject(i);if(w==null)return;
+  String detail="دسته: "+w.optString("category")+"\nتاریخ ثبت: "+w.optString("date")+"\nوضعیت: "+(w.optBoolean("done")?"تکمیل‌شده":"در حال پیگیری")+"\n\n"+w.optString("description");
+  new AlertDialog.Builder(this).setTitle(w.optString("title","اثر")).setMessage(detail).setItems(new String[]{"تغییر وضعیت تکمیل","حذف از کارنامه"},(d,which)->{
+   if(which==0){try{w.put("done",!w.optBoolean("done"));a.put(i,w);save("works",a);}catch(Exception e){}production();}
+   else new AlertDialog.Builder(this).setMessage("این مورد از کارنامه حذف شود؟").setNegativeButton("انصراف",null).setPositiveButton("حذف",(x,y)->{JSONArray b=arr("works");b.remove(i);save("works",b);production();}).show();
+  }).setNegativeButton("بستن",null).show();
+ }
+
  void section(String title,String intro,String[] items){base(title);gap(15);para(intro);for(String x:items)card(x,"برای این موضوع یک تجربه یا گام عملی ثبت کن.",green,()->notes());btn("بازگشت",this::home);}
- void growth(){base("مرکز رشد من");gap(12);para("فضایی شخصی برای ثبت هدف‌ها و تجربه‌ها؛ نه مقایسه با دیگران.");card("دفتر تجربه‌های من","یادداشت روزانه با تاریخ شمسی، ویرایش و حذف",green,this::notes);card("هدف‌های من","ثبت هدف و علامت‌گذاری انجام‌شدن",gold,this::goals);card("آینه روزانه","مرور مهربانانه امروز و انتخاب یک گام برای فردا",green,this::dailyReview);card("آزمون راهنمای خودشناسی","شناخت مقدماتی علاقه‌ها و شیوه یادگیری؛ بدون برچسب‌زدن",gold,this::interestQuiz);btn("بازگشت به صفحه اصلی",this::home);}
+ void growth(){base("مرکز رشد من");gap(12);para("فضایی شخصی برای ثبت هدف‌ها و تجربه‌ها؛ نه مقایسه با دیگران.");card("دفتر تجربه‌های من","یادداشت روزانه با تاریخ شمسی، ویرایش و حذف",green,this::notes);card("هدف‌های من","ثبت هدف و علامت‌گذاری انجام‌شدن",gold,this::goals);card("آینه روزانه","مرور مهربانانه امروز و انتخاب یک گام برای فردا",green,this::dailyReview);card("آزمون راهنمای خودشناسی","شناخت مقدماتی علاقه‌ها و شیوه یادگیری؛ بدون برچسب‌زدن",gold,this::interestQuiz);card("تولید اثر و کارنامه دستاوردها","ایده‌ها و پروژه‌های خود را ثبت و پیگیری کن",gold,this::production);btn("بازگشت به صفحه اصلی",this::home);}
 
  void dailyReview(){
   base("آینه روزانه");gap(8);
