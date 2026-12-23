@@ -95,7 +95,7 @@ public class MainActivity extends Activity {
   TextView logo=txt(mark,22,0xffffffff,true);
   logo.setGravity(Gravity.CENTER);
   logo.setBackground(circle);
-  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(44,dp(44));
+  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(44,44);
   lp.setMargins(0,0,12,0);
   line.addView(logo,lp);
   TextView title=txt(label+"  ↗",17,color,true);
