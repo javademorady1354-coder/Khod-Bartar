@@ -197,7 +197,7 @@ public class MainActivity extends Activity {
   btn("بازگشت به تولید اثر",this::production);
  }
  void guideStep(String title,String body,String task){
-  card(title,body,green,()->new AlertDialog.Builder(this).setTitle(title).setMessage(body+"\\n\\nتمرین پیشنهادی: "+task).setPositiveButton("متوجه شدم",null).show());
+  card(title,body,green,()->new AlertDialog.Builder(this).setTitle(title).setMessage(body+"\n\nتمرین پیشنهادی: "+task).setPositiveButton("متوجه شدم",null).show());
  }
  void newWork(String category){
   LinearLayout form=new LinearLayout(this);form.setPadding(18,8,18,4);form.setOrientation(1);
@@ -323,7 +323,7 @@ public class MainActivity extends Activity {
  void notes(){notes("");}
  void notes(String filter){
  base("دفتر تجربه‌های من");gap(8);
- para("تاریخ امروز: "+date()+"\\nیادداشت‌ها فقط روی همین دستگاه ذخیره می‌شوند.");
+ para("تاریخ امروز: "+date()+"\nیادداشت‌ها فقط روی همین دستگاه ذخیره می‌شوند.");
  btn("⌕ جستجو در یادداشت‌ها",this::searchNotes);
  btn("نمایش همه یادداشت‌ها",()->notes(""));
  btn("＋ یادداشت تازه",()->editNote(-1));
@@ -333,7 +333,7 @@ public class MainActivity extends Activity {
  String title=n.optString("title","یادداشت"),body=n.optString("body",""),day=n.optString("date","");
  String hay=(title+" "+body+" "+day).toLowerCase(new Locale("fa"));
  if(!filter.isEmpty()&&!hay.contains(filter.toLowerCase(new Locale("fa"))))continue;
- shown++;final int ix=i;card(title,day+"\\n"+body,green,()->noteMenu(ix));
+ shown++;final int ix=i;card(title,day+"\n"+body,green,()->noteMenu(ix));
  }
  if(shown==0)para(filter.isEmpty()?"هنوز یادداشتی ثبت نشده است.":"نتیجه‌ای برای «"+filter+"» پیدا نشد.");
  btn("بازگشت به مرکز رشد",this::growth);
