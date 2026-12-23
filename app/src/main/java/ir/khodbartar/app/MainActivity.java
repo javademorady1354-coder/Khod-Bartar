@@ -224,6 +224,12 @@ public class MainActivity extends Activity {
  void section(String title,String intro,String[] items){base(title);gap(15);para(intro);for(String x:items)card(x,"برای این موضوع یک تجربه یا گام عملی ثبت کن.",green,()->notes());btn("بازگشت",this::home);}
  void growth(){base("مرکز رشد من");gap(12);para("فضایی شخصی برای ثبت هدف‌ها و تجربه‌ها؛ نه مقایسه با دیگران.");card("نمای کلی مسیر رشد","درس‌های آموخته‌شده، یادداشت‌ها، هدف‌ها و دستاوردها",gold,this::growthOverview);card("دفتر تجربه‌های من","یادداشت روزانه با تاریخ شمسی، ویرایش و حذف",green,this::notes);card("هدف‌های من","ثبت هدف و علامت‌گذاری انجام‌شدن",gold,this::goals);card("آینه روزانه","مرور مهربانانه امروز و انتخاب یک گام برای فردا",green,this::dailyReview);card("آزمون راهنمای خودشناسی","شناخت مقدماتی علاقه‌ها و شیوه یادگیری؛ بدون برچسب‌زدن",gold,this::interestQuiz);card("تولید اثر و کارنامه دستاوردها","ایده‌ها و پروژه‌های خود را ثبت و پیگیری کن",gold,this::production);btn("بازگشت به صفحه اصلی",this::home);}
 
+ void growthMetric(String label,int done,int total){
+  root.addView(txt(label+"  •  "+done+" از "+total,15,ink,true));
+  ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
+  bar.setMax(Math.max(1,total));bar.setProgress(Math.min(done,Math.max(1,total)));
+  LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,18);p.topMargin=7;p.bottomMargin=16;root.addView(bar,p);
+ }
  void growthOverview(){
   base("نمای کلی مسیر رشد");gap(8);
   JSONArray paths=assetObject("lessons.json").optJSONArray("paths");int totalLessons=0,doneLessons=0;
@@ -232,12 +238,12 @@ public class MainActivity extends Activity {
   for(int i=0;i<goals.length();i++){JSONObject g=goals.optJSONObject(i);if(g!=null&&g.optBoolean("done"))doneGoals++;}
   for(int i=0;i<works.length();i++){JSONObject w=works.optJSONObject(i);if(w!=null&&w.optBoolean("done"))doneWorks++;}
   int challengeDone=0;for(int i=0;i<7;i++)if(db.getBoolean("challenge_day_"+i,false))challengeDone++;
-  para("درس‌های آموخته‌شده: "+doneLessons+" از "+totalLessons+" درس");
+  growthMetric("درس‌های آموخته‌شده",doneLessons,totalLessons);
   para("یادداشت‌ها و تجربه‌ها: "+notes.length()+" یادداشت ثبت‌شده");
-  para("هدف‌های انجام‌شده: "+doneGoals+" از "+goals.length()+" هدف");
-  para("دستاوردهای تکمیل‌شده: "+doneWorks+" از "+works.length()+" اثر");
-  para("چالش هفت‌روزه: "+challengeDone+" از ۷ روز انجام‌شده");
-  para("این آمار فقط برای مرور مسیر شخصی توست. لازم نیست همه بخش‌ها را کامل کنی یا با فرد دیگری مقایسه شوی؛ هر گام کوچک و واقع‌بینانه ارزشمند است.");
+  growthMetric("هدف‌های انجام‌شده",doneGoals,goals.length());
+  growthMetric("دستاوردهای تکمیل‌شده",doneWorks,works.length());
+  growthMetric("چالش هفت‌روزه",challengeDone,7);
+  para("این نمودارها فقط برای مرور مسیر شخصی توست. لازم نیست همه بخش‌ها را کامل کنی یا با فرد دیگری مقایسه شوی؛ هر گام کوچک و واقع‌بینانه ارزشمند است.");
   btn("بازگشت به مرکز رشد",this::growth);
  }
  void dailyReview(){
