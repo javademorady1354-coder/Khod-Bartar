@@ -71,16 +71,40 @@ public class MainActivity extends Activity {
 
  void contact(){
   base("انتقادات و پیشنهادات");gap(10);
-  para("برای ارسال انتقاد، پیشنهاد یا گزارش مشکل می‌توانید از راه‌های زیر استفاده کنید.");
+  para("برای ارسال انتقاد، پیشنهاد یا گزارش مشکل از راه‌های زیر استفاده کنید.");
   TextView number=txt("شماره تماس یا پیامک: 09354174937",19,green,true);number.setGravity(Gravity.CENTER);root.addView(number);gap(8);
   btn("تماس تلفنی",()->{try{startActivity(new Intent(Intent.ACTION_DIAL,android.net.Uri.parse("tel:09354174937")));}catch(Exception e){Toast.makeText(this,"برنامه تماس در دسترس نیست.",Toast.LENGTH_SHORT).show();}});
   btn("ارسال پیامک",()->{try{startActivity(new Intent(Intent.ACTION_SENDTO,android.net.Uri.parse("smsto:09354174937")));}catch(Exception e){Toast.makeText(this,"برنامه پیامک در دسترس نیست.",Toast.LENGTH_SHORT).show();}});
-  gap(8);
-  para("شناسه ارتباط در ایتا و بله:");
-  TextView handle=txt("@Yafatematozzahraeshfaeelana",18,gold,true);handle.setGravity(Gravity.CENTER);root.addView(handle);
-  para("این شناسه در هر دو پیام‌رسان ایتا و بله قابل جست‌وجو است.");
+  gap(12);
+  para("شناسه در هر دو پیام‌رسان: @Yafatematozzahraeshfaeelana");
+  para("علامت @ فقط نشانه شناسه است؛ خود شناسه با حرف Y بزرگ آغاز می‌شود. در پیوندها، @ نوشته نمی‌شود.");
+  messengerLink("ورود به ایتا","ا",0xff168acb,"https://eitaa.com/Yafatematozzahraeshfaeelana");
+  messengerLink("ورود به بله","ب",0xffff8a00,"https://ble.ir/Yafatematozzahraeshfaeelana");
   btn("کپی شناسه",()->{try{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);cm.setPrimaryClip(android.content.ClipData.newPlainText("شناسه ارتباط","@Yafatematozzahraeshfaeelana"));Toast.makeText(this,"شناسه کپی شد.",Toast.LENGTH_SHORT).show();}catch(Exception e){}});
   btn("بازگشت به تنظیمات",this::settings);
+ }
+
+ void messengerLink(String label,String mark,int color,String url){
+  LinearLayout line=new LinearLayout(this);
+  line.setOrientation(LinearLayout.HORIZONTAL);
+  line.setGravity(Gravity.CENTER_VERTICAL);
+  line.setPadding(12,8,12,8);
+  android.graphics.drawable.GradientDrawable circle=new android.graphics.drawable.GradientDrawable();
+  circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+  circle.setColor(color);
+  TextView logo=txt(mark,22,0xffffffff,true);
+  logo.setGravity(Gravity.CENTER);
+  logo.setBackground(circle);
+  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(44),dp(44));
+  lp.setMargins(0,0,dp(12),0);
+  line.addView(logo,lp);
+  TextView title=txt(label+"  ↗",17,color,true);
+  title.setGravity(Gravity.CENTER_VERTICAL);
+  line.addView(title,new LinearLayout.LayoutParams(0,dp(48),1));
+  line.setBackground(round(0xfff4f7fa,14));
+  line.setOnClickListener(v->{try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)));}catch(Exception e){Toast.makeText(this,"امکان باز کردن پیوند وجود ندارد.",Toast.LENGTH_SHORT).show();}});
+  root.addView(line,new LinearLayout.LayoutParams(-1,dp(62)));
+  gap(8);
  }
 
  void confirmExit(){
