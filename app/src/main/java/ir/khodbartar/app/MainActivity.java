@@ -42,7 +42,7 @@ public class MainActivity extends Activity {
  return new int[]{jy,jm,jd};
  }
  EditText edit(String hint,String value,int lines){EditText e=new EditText(this);e.setHint(hint);e.setText(value);e.setMinLines(lines);e.setGravity(Gravity.TOP|Gravity.RIGHT);e.setTextDirection(View.TEXT_DIRECTION_RTL);e.setPadding(18,12,18,12);e.setBackground(bg(Color.WHITE,14));return e;}
- void home(){base("خودِ برتر");gap(12);TextView s=txt("از شناخت خویش تا ساختن خویش",17,green,true);s.setGravity(17);root.addView(s);gap(10);para("همراهی برای شناخت بهتر خود، انتخاب آگاهانه و رشد قدم‌به‌قدم.");card("۱. محاسبه نفس و خودسازی","آینه روزانه، شناخت عادت‌ها و تصمیم‌های بهتر",green,()->lessonList("self_accountability"));card("۲. خودشناسی و شکوفایی استعدادها","شناخت علاقه‌ها، توانایی‌ها، تفکر و خلاقیت",gold,()->lessonList("discover_strengths"));card("داستان‌های کوتاه","روایت‌های ساده برای فکرکردن و یادگیری",gold,this::stories);card("چالش هفت‌روزه","تمرین‌های کوتاه برای ساختن عادت‌های خوب",green,this::challenge);card("مرکز رشد من","دفتر تجربه‌ها، هدف‌ها و پیگیری پیشرفت",ink,this::growth);}
+ void home(){base("خودِ برتر");gap(12);TextView s=txt("از شناخت خویش تا ساختن خویش",17,green,true);s.setGravity(17);root.addView(s);gap(10);para("همراهی برای شناخت بهتر خود، انتخاب آگاهانه و رشد قدم‌به‌قدم.");card("۱. محاسبه نفس و خودسازی","آینه روزانه، شناخت عادت‌ها و تصمیم‌های بهتر",green,()->lessonList("self_accountability"));card("۲. خودشناسی و شکوفایی استعدادها","شناخت علاقه‌ها، توانایی‌ها، تفکر و خلاقیت",gold,()->lessonList("discover_strengths"));card("داستان‌های کوتاه","روایت‌های ساده برای فکرکردن و یادگیری",gold,this::stories);card("چالش هفت‌روزه","تمرین‌های کوتاه برای ساختن عادت‌های خوب",green,this::challenge);card("باشگاه بازی و آزمون","تمرین حافظه، دقت و دانسته‌های کاربردی",gold,this::games);card("مرکز رشد من","دفتر تجربه‌ها، هدف‌ها و پیگیری پیشرفت",ink,this::growth);}
 
  JSONObject assetObject(String name){try{java.io.InputStream in=getAssets().open(name);java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();byte[] b=new byte[4096];int n;while((n=in.read(b))>0)out.write(b,0,n);in.close();return new JSONObject(out.toString("UTF-8"));}catch(Exception e){return new JSONObject();}}
  JSONArray assetArray(String name){try{java.io.InputStream in=getAssets().open(name);java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();byte[] b=new byte[4096];int n;while((n=in.read(b))>0)out.write(b,0,n);in.close();return new JSONArray(out.toString("UTF-8"));}catch(Exception e){return new JSONArray();}}
@@ -53,7 +53,51 @@ public class MainActivity extends Activity {
  void storyDetail(JSONObject s){base(s.optString("title","داستان"));gap(8);para(s.optString("text"));para("پیام داستان: "+s.optString("lesson"));para("پرسش: "+s.optString("question"));btn("ثبت برداشت من",()->{EditText e=edit("برداشت خود را بنویسید","",4);new AlertDialog.Builder(this).setTitle("یادداشت داستان").setView(e).setNegativeButton("انصراف",null).setPositiveButton("ذخیره",(d,w)->{JSONArray a=arr("notes");JSONObject n=new JSONObject();try{n.put("title","برداشت از داستان: "+s.optString("title"));n.put("body",e.getText().toString());n.put("date",date());a.put(n);save("notes",a);}catch(Exception x){}growth();}).show();});btn("بازگشت به داستان‌ها",this::stories);}
  void challenge(){JSONObject ch=assetObject("challenge_7_days.json");base(ch.optString("title","چالش هفت‌روزه"));gap(8);para(ch.optString("description",""));JSONArray days=ch.optJSONArray("days");if(days!=null)for(int i=0;i<days.length();i++){JSONObject d=days.optJSONObject(i);if(d==null)continue;final int day=i;boolean done=db.getBoolean("challenge_day_"+i,false);LinearLayout row=new LinearLayout(this);row.setPadding(14,12,14,12);row.setOrientation(1);row.setBackground(bg(Color.WHITE,16));TextView t=txt("روز "+(i+1)+"؛ "+d.optString("title"),17,green,true);row.addView(t);row.addView(txt(d.optString("task"),14,ink,false));CheckBox cb=new CheckBox(this);cb.setText("این تمرین را انجام دادم");cb.setTextColor(ink);cb.setChecked(done);cb.setOnCheckedChangeListener((v,checked)->db.edit().putBoolean("challenge_day_"+day,checked).apply());row.addView(cb);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=12;root.addView(row,p);}btn("بازگشت",this::home);}
 
- void section(String title,String intro,String[] items){base(title);gap(15);para(intro);for(String x:items)card(x,"برای این موضوع یک تجربه یا گام عملی ثبت کن.",green,()->notes());btn("بازگشت",this::home);}
+
+ void games(){
+  base("باشگاه بازی و آزمون");gap(8);
+  para("بازی‌ها برای تمرین ذهن و یادگیری‌اند؛ نتیجه هر مرحله فقط بازخوردی برای تمرین است، نه سنجش ارزش یا توانایی ثابت تو.");
+  card("بازی حافظه؛ به‌خاطر بسپار","چند واژه را ببین و سپس آن‌ها را به یاد بیاور.",green,this::memoryGame);
+  card("چالش محاسبه ذهنی","چند مسئله ساده را بدون عجله حل کن.",gold,this::mathGame);
+  card("آزمون دانسته‌های خودسازی","پرسش‌هایی درباره مسئولیت‌پذیری، هدف‌گذاری و یادگیری.",green,this::knowledgeQuiz);
+  btn("بازگشت به صفحه اصلی",this::home);
+ }
+ void memoryGame(){
+  String[] words={"باران","کتاب","پنجره","بهار","چراغ"};
+  String shown="";for(String w:words)shown+=w+"   •   ";
+  new AlertDialog.Builder(this).setTitle("این واژه‌ها را به خاطر بسپار").setMessage(shown+"\n\nپس از خواندن، روی شروع پاسخ‌گویی بزن.").setPositiveButton("شروع پاسخ‌گویی",(d,w)->{
+   EditText answer=edit("واژه‌هایی را که به یاد داری بنویس","",3);
+   new AlertDialog.Builder(this).setTitle("یادآوری واژه‌ها").setMessage("هر تعداد واژه که به یاد داری بنویس؛ ترتیب مهم نیست.").setView(answer).setNegativeButton("انصراف",null).setPositiveButton("بررسی",(x,y)->{
+    String a=answer.getText().toString();int count=0;for(String word:words)if(a.contains(word))count++;
+    String result="از پنج واژه، "+count+" واژه را پیدا کردی.\nواژه‌ها: "+shown+"\nاین فقط یک تمرین کوتاه حافظه است؛ می‌توانی دوباره امتحان کنی.";
+    db.edit().putString("last_memory_result",result).apply();
+    new AlertDialog.Builder(this).setTitle("نتیجه تمرین").setMessage(result).setPositiveButton("دوباره", (u,v)->memoryGame()).setNegativeButton("پایان",(u,v)->games()).show();
+   }).show();
+  }).setNegativeButton("بازگشت",(d,w)->games()).show();
+ }
+ void mathGame(){
+  Random r=new Random();int a=2+r.nextInt(18),b=2+r.nextInt(18),op=r.nextInt(2);
+  final int answer=op==0?a+b:a*b;
+  String question=op==0?a+" + "+b+" = ؟":a+" × "+b+" = ؟";
+  EditText e=edit("پاسخ عددی","",1);
+  new AlertDialog.Builder(this).setTitle("محاسبه ذهنی").setMessage(question+"\nآرام و با دقت فکر کن.").setView(e).setNegativeButton("انصراف",(d,w)->games()).setPositiveButton("بررسی",(d,w)->{
+   boolean correct=e.getText().toString().trim().equals(String.valueOf(answer));
+   new AlertDialog.Builder(this).setTitle(correct?"آفرین، درست بود":"یک بار دیگر بررسی کن").setMessage(correct?"پاسخ درست است. تمرین کوتاه و پیوسته به یادگیری کمک می‌کند.":"پاسخ درست: "+answer+"\nاشتباه‌کردن بخشی از فرایند یادگیری است.").setPositiveButton("تمرین بعدی",(x,y)->mathGame()).setNegativeButton("پایان",(x,y)->games()).show();
+  }).show();
+ }
+ void knowledgeQuiz(){
+  final String[] questions={"اگر متوجه اشتباه خود شدیم، کدام کار سازنده‌تر است؟","یک هدف کاربردی چه ویژگی‌ای دارد؟","برای یادگیری فعال کدام روش مفیدتر است؟"};
+  final String[][] options={{"پنهان‌کردن آن","پذیرفتن سهم خود و تلاش برای جبران","سرزنش خود برای همیشه"},{"کاملاً مبهم باشد","فقط به نتیجه دیگران وابسته باشد","روشن، شدنی و زمان‌مند باشد"},{"فقط چند بار نگاه‌کردن","بازگوکردن مطلب با زبان خود","هم‌زمان انجام چند کار"}};
+  final int[] correct={1,2,1};final int[] score={0};
+  quizQuestion(0,score,questions,options,correct);
+ }
+ void quizQuestion(int index,int[] score,String[] questions,String[][] options,int[] correct){
+  if(index>=questions.length){String msg="پاسخ درست: "+score[0]+" از "+questions.length+"\nاین آزمون کوتاه برای مرور آموخته‌هاست؛ اگر پرسشی دشوار بود، درس مربوط را دوباره بخوان.";new AlertDialog.Builder(this).setTitle("پایان آزمون").setMessage(msg).setPositiveButton("بازگشت به بازی‌ها",(d,w)->games()).show();return;}
+  final int[] selected={-1};RadioGroup g=new RadioGroup(this);g.setOrientation(1);
+  for(int i=0;i<options[index].length;i++){RadioButton b=new RadioButton(this);b.setText(options[index][i]);b.setTextColor(ink);b.setId(View.generateViewId());g.addView(b);}
+  new AlertDialog.Builder(this).setTitle("پرسش "+(index+1)+" از "+questions.length).setMessage(questions[index]).setView(g).setNegativeButton("خروج",(d,w)->games()).setPositiveButton("ثبت پاسخ",(d,w)->{int id=g.getCheckedRadioButtonId();for(int i=0;i<g.getChildCount();i++)if(g.getChildAt(i).getId()==id)selected[0]=i;if(selected[0]<0){new AlertDialog.Builder(this).setMessage("لطفاً یک گزینه را انتخاب کن.").setPositiveButton("باشه",(x,y)->quizQuestion(index,score,questions,options,correct)).show();return;}if(selected[0]==correct[index])score[0]++;quizQuestion(index+1,score,questions,options,correct);}).show();
+ }
+\n void section(String title,String intro,String[] items){base(title);gap(15);para(intro);for(String x:items)card(x,"برای این موضوع یک تجربه یا گام عملی ثبت کن.",green,()->notes());btn("بازگشت",this::home);}
  void growth(){base("مرکز رشد من");gap(12);para("فضایی شخصی برای ثبت هدف‌ها و تجربه‌ها؛ نه مقایسه با دیگران.");card("دفتر تجربه‌های من","یادداشت روزانه با تاریخ شمسی، ویرایش و حذف",green,this::notes);card("هدف‌های من","ثبت هدف و علامت‌گذاری انجام‌شدن",gold,this::goals);card("آینه روزانه","مرور مهربانانه امروز و انتخاب یک گام برای فردا",green,this::dailyReview);card("آزمون راهنمای خودشناسی","شناخت مقدماتی علاقه‌ها و شیوه یادگیری؛ بدون برچسب‌زدن",gold,this::interestQuiz);btn("بازگشت به صفحه اصلی",this::home);}
 
  void dailyReview(){
