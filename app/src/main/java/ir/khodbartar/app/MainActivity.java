@@ -232,11 +232,11 @@ public class MainActivity extends Activity {
   for(int i=0;i<goals.length();i++){JSONObject g=goals.optJSONObject(i);if(g!=null&&g.optBoolean("done"))doneGoals++;}
   for(int i=0;i<works.length();i++){JSONObject w=works.optJSONObject(i);if(w!=null&&w.optBoolean("done"))doneWorks++;}
   int challengeDone=0;for(int i=0;i<7;i++)if(db.getBoolean("challenge_day_"+i,false))challengeDone++;
-  card("درس‌های آموخته‌شده",doneLessons+" از "+totalLessons+" درس",green,null);
-  card("یادداشت‌ها و تجربه‌ها",String.valueOf(notes.length())+" یادداشت ثبت‌شده",gold,null);
-  card("هدف‌های انجام‌شده",doneGoals+" از "+goals.length()+" هدف",green,null);
-  card("دستاوردهای تکمیل‌شده",doneWorks+" از "+works.length()+" اثر",gold,null);
-  card("چالش هفت‌روزه",challengeDone+" از ۷ روز انجام‌شده",green,null);
+  para("درس‌های آموخته‌شده: "+doneLessons+" از "+totalLessons+" درس");
+  para("یادداشت‌ها و تجربه‌ها: "+notes.length()+" یادداشت ثبت‌شده");
+  para("هدف‌های انجام‌شده: "+doneGoals+" از "+goals.length()+" هدف");
+  para("دستاوردهای تکمیل‌شده: "+doneWorks+" از "+works.length()+" اثر");
+  para("چالش هفت‌روزه: "+challengeDone+" از ۷ روز انجام‌شده");
   para("این آمار فقط برای مرور مسیر شخصی توست. لازم نیست همه بخش‌ها را کامل کنی یا با فرد دیگری مقایسه شوی؛ هر گام کوچک و واقع‌بینانه ارزشمند است.");
   btn("بازگشت به مرکز رشد",this::growth);
  }
