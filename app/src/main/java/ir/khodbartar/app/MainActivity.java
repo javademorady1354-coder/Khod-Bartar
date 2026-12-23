@@ -45,7 +45,30 @@ public class MainActivity extends Activity {
  void home(){base("خودِ برتر");gap(12);TextView s=txt("از شناخت خویش تا ساختن خویش",17,green,true);s.setGravity(17);root.addView(s);gap(10);para("همراهی برای شناخت بهتر خود، انتخاب آگاهانه و رشد قدم‌به‌قدم.");card("۱. محاسبه نفس و خودسازی","آینه روزانه، شناخت عادت‌ها و تصمیم‌های بهتر",green,()->section("محاسبه نفس و خودسازی","«مَنْ حاسَبَ نَفْسَهُ رَبِحَ»\nهر کس به حساب نفس خویش برسد، سود می‌برد.",new String[]{"آینه روزانه","شناخت عادت‌ها","مدیریت زمان","اخلاق و مسئولیت‌پذیری","چالش هفت‌روزه"}));card("۲. خودشناسی و شکوفایی استعدادها","شناخت علاقه‌ها، توانایی‌ها، تفکر و خلاقیت",gold,()->section("خودشناسی و شکوفایی استعدادها","«قِيمَةُ كُلِّ امْرِئٍ مَا يُحْسِنُهُ»\nتوانایی‌ها زمینه رشدند؛ کرامت انسان وابسته به استعداد یا موفقیت نیست.",new String[]{"شناخت علاقه‌ها","شناخت توانایی‌ها","تفکر و حل مسئله","مهارت‌های ارتباطی","یادگیری و خلاقیت"}));card("مرکز رشد من","دفتر تجربه‌ها، هدف‌ها و پیگیری پیشرفت",ink,this::growth);}
  void section(String title,String intro,String[] items){base(title);gap(15);para(intro);for(String x:items)card(x,"برای این موضوع یک تجربه یا گام عملی ثبت کن.",green,()->notes());btn("بازگشت",this::home);}
  void growth(){base("مرکز رشد من");gap(12);para("فضایی شخصی برای ثبت هدف‌ها و تجربه‌ها؛ نه مقایسه با دیگران.");card("دفتر تجربه‌های من","یادداشت روزانه با تاریخ شمسی، ویرایش و حذف",green,this::notes);card("هدف‌های من","ثبت هدف و علامت‌گذاری انجام‌شدن",gold,this::goals);btn("بازگشت به صفحه اصلی",this::home);}
- void notes(){base("دفتر تجربه‌های من");gap(8);para("تاریخ امروز: "+date()+"\nیادداشت‌ها فقط روی همین دستگاه ذخیره می‌شوند.");btn("＋ یادداشت تازه",()->editNote(-1));JSONArray a=arr("notes");if(a.length()==0)para("هنوز یادداشتی ثبت نشده است.");for(int i=a.length()-1;i>=0;i--){JSONObject n=a.optJSONObject(i);if(n==null)continue;final int ix=i;card(n.optString("title","یادداشت"),n.optString("date","")+"\n"+n.optString("body",""),green,()->noteMenu(ix));}btn("بازگشت به مرکز رشد",this::growth);}
+ void notes(){notes("");}
+ void notes(String filter){
+ base("دفتر تجربه‌های من");gap(8);
+ para("تاریخ امروز: "+date()+"\\nیادداشت‌ها فقط روی همین دستگاه ذخیره می‌شوند.");
+ btn("⌕ جستجو در یادداشت‌ها",this::searchNotes);
+ btn("نمایش همه یادداشت‌ها",()->notes(""));
+ btn("＋ یادداشت تازه",()->editNote(-1));
+ JSONArray a=arr("notes");int shown=0;
+ for(int i=a.length()-1;i>=0;i--){
+ JSONObject n=a.optJSONObject(i);if(n==null)continue;
+ String title=n.optString("title","یادداشت"),body=n.optString("body",""),day=n.optString("date","");
+ String hay=(title+" "+body+" "+day).toLowerCase(new Locale("fa"));
+ if(!filter.isEmpty()&&!hay.contains(filter.toLowerCase(new Locale("fa"))))continue;
+ shown++;final int ix=i;card(title,day+"\\n"+body,green,()->noteMenu(ix));
+ }
+ if(shown==0)para(filter.isEmpty()?"هنوز یادداشتی ثبت نشده است.":"نتیجه‌ای برای «"+filter+"» پیدا نشد.");
+ btn("بازگشت به مرکز رشد",this::growth);
+ }
+ void searchNotes(){
+ EditText q=edit("کلمه یا عبارت مورد جستجو","",1);
+ new AlertDialog.Builder(this).setTitle("جستجو در دفتر تجربه‌ها").setView(q)
+ .setNegativeButton("انصراف",null)
+ .setPositiveButton("جستجو",(d,w)->notes(q.getText().toString().trim())).show();
+ }
  void noteMenu(int i){new AlertDialog.Builder(this).setTitle("مدیریت یادداشت").setItems(new String[]{"ویرایش","حذف"},(d,w)->{if(w==0)editNote(i);else new AlertDialog.Builder(this).setMessage("یادداشت حذف شود؟").setNegativeButton("انصراف",null).setPositiveButton("حذف",(x,y)->{JSONArray a=arr("notes");a.remove(i);save("notes",a);notes();}).show();}).setNegativeButton("بستن",null).show();}
  void editNote(int i){JSONArray a=arr("notes");JSONObject old=i<0?null:a.optJSONObject(i);LinearLayout form=new LinearLayout(this);form.setPadding(22,8,22,4);form.setOrientation(1);EditText title=edit("عنوان یادداشت",old==null?"":old.optString("title"),1),body=edit("متن یادداشت...",old==null?"":old.optString("body"),5);form.addView(title);form.addView(body);new AlertDialog.Builder(this).setTitle(i<0?"یادداشت تازه":"ویرایش یادداشت").setView(form).setNegativeButton("انصراف",null).setPositiveButton("ذخیره",(d,w)->{JSONObject n=new JSONObject();try{String t=title.getText().toString().trim();n.put("title",t.isEmpty()?"یادداشت بدون عنوان":t);n.put("body",body.getText().toString());n.put("date",old==null?date():old.optString("date",date()));if(i<0)a.put(n);else a.put(i,n);save("notes",a);}catch(Exception e){}notes();}).show();}
  void goals(){base("هدف‌های من");gap(8);para("هدف‌های روشن و کوچک انتخاب کن و پیشرفت خودت را با گذشته خودت بسنج.");btn("＋ افزودن هدف",this::addGoal);JSONArray a=arr("goals");if(a.length()==0)para("هنوز هدفی ثبت نکرده‌ای.");for(int i=0;i<a.length();i++){JSONObject g=a.optJSONObject(i);if(g==null)continue;final int ix=i;boolean done=g.optBoolean("done");card((done?"✓ ":"○ ")+g.optString("name","هدف"),done?"انجام‌شده":"برای تغییر وضعیت لمس کن",done?green:gold,()->goalMenu(ix));}btn("بازگشت به مرکز رشد",this::growth);}
