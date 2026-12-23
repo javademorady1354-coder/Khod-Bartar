@@ -42,7 +42,53 @@ public class MainActivity extends Activity {
  return new int[]{jy,jm,jd};
  }
  EditText edit(String hint,String value,int lines){EditText e=new EditText(this);e.setHint(hint);e.setText(value);e.setMinLines(lines);e.setGravity(Gravity.TOP|Gravity.RIGHT);e.setTextDirection(View.TEXT_DIRECTION_RTL);e.setPadding(18,12,18,12);e.setBackground(bg(Color.WHITE,14));return e;}
- void home(){base("خودِ برتر");gap(12);TextView s=txt("از شناخت خویش تا ساختن خویش",17,green,true);s.setGravity(17);root.addView(s);gap(10);para("همراهی برای شناخت بهتر خود، انتخاب آگاهانه و رشد قدم‌به‌قدم.");card("۱. محاسبه نفس و خودسازی","آینه روزانه، شناخت عادت‌ها و تصمیم‌های بهتر",green,()->lessonList("self_accountability"));card("۲. خودشناسی و شکوفایی استعدادها","شناخت علاقه‌ها، توانایی‌ها، تفکر و خلاقیت",gold,()->lessonList("discover_strengths"));card("گنجینه حکمت‌ها؛ شرح، داستان و آموزه‌های دو حدیث","متن کامل دو حدیث محوری، شرح بندبه‌بند، داستان‌های آموزشی، تمرین و منابع",gold,this::hadithLibrary);card("داستان‌های کوتاه","روایت‌های ساده برای فکرکردن و یادگیری",gold,this::stories);card("چالش هفت‌روزه","تمرین‌های کوتاه برای ساختن عادت‌های خوب",green,this::challenge);card("باشگاه بازی و آزمون","تمرین حافظه، دقت و دانسته‌های کاربردی",gold,this::games);card("مرکز رشد من","دفتر تجربه‌ها، هدف‌ها و پیگیری پیشرفت",ink,this::growth);card("۴. تولید اثر","تبدیل آموخته‌ها و توانایی‌ها به پروژه و دستاورد مفید",gold,this::production);card("شناسنامه و تقدیم اثر","نام تولیدکننده، تاریخ آغاز و تقدیم‌نامه",green,this::dedication);}
+ void home(){
+  base("خودِ برتر");gap(12);
+  TextView slogan=txt("از شناخت خویش تا ساختن خویش",17,green,true);slogan.setGravity(17);root.addView(slogan);gap(10);
+  para("همراهی برای شناخت بهتر خود، انتخاب آگاهانه و رشد قدم‌به‌قدم.");
+  card("گنجینه حکمت‌ها","شرح، داستان‌ها و تمرین‌های دو حدیث محوری",gold,this::hadithLibrary);
+  card("۱. محاسبه نفس و خودسازی","آینه روزانه، شناخت عادت‌ها و تصمیم‌های بهتر",green,()->lessonList("self_accountability"));
+  card("۲. خودشناسی و شکوفایی استعدادها","شناخت علاقه‌ها، توانایی‌ها، تفکر و خلاقیت",gold,()->lessonList("discover_strengths"));
+  card("داستان‌های کوتاه","روایت‌های ساده برای فکرکردن و یادگیری",gold,this::stories);
+  card("چالش هفت‌روزه","تمرین‌های کوتاه برای ساختن عادت‌های خوب",green,this::challenge);
+  card("باشگاه بازی و آزمون","تمرین حافظه، دقت و دانسته‌های کاربردی",gold,this::games);
+  card("مرکز رشد من","دفتر تجربه‌ها، هدف‌ها و پیگیری پیشرفت",ink,this::growth);
+  card("۴. تولید اثر","تبدیل آموخته‌ها و توانایی‌ها به پروژه و دستاورد مفید",gold,this::production);
+  card("شناسنامه و تقدیم اثر","نام تولیدکننده، تاریخ آغاز و متن تقدیم‌نامه",green,this::dedication);
+  card("انتقادات و پیشنهادات","تماس یا پیامک و راه‌های ارتباط در ایتا و بله",ink,this::contact);
+  btn("تنظیمات",this::settings);
+  btn("خروج از برنامه",this::confirmExit);
+ }
+
+ void settings(){
+  base("تنظیمات");gap(10);
+  para("تنظیمات و اطلاعات برنامه خودِ برتر");
+  card("راه‌های ارتباطی","برای ارسال نظر، پیشنهاد یا گزارش مشکل",green,this::contact);
+  card("شناسنامه و تقدیم اثر","مشاهده نام تولیدکننده و متن تقدیم‌نامه",gold,this::dedication);
+  para("یادداشت‌ها، هدف‌ها و پیشرفت‌ها به‌صورت محلی روی همین دستگاه نگهداری می‌شوند.");
+  btn("بازگشت به صفحه اصلی",this::home);
+ }
+
+ void contact(){
+  base("انتقادات و پیشنهادات");gap(10);
+  para("برای ارسال انتقاد، پیشنهاد یا گزارش مشکل می‌توانید از راه‌های زیر استفاده کنید.");
+  TextView number=txt("شماره تماس یا پیامک: 09354174937",19,green,true);number.setGravity(Gravity.CENTER);root.addView(number);gap(8);
+  btn("تماس تلفنی",()->{try{startActivity(new Intent(Intent.ACTION_DIAL,android.net.Uri.parse("tel:09354174937")));}catch(Exception e){Toast.makeText(this,"برنامه تماس در دسترس نیست.",Toast.LENGTH_SHORT).show();}});
+  btn("ارسال پیامک",()->{try{startActivity(new Intent(Intent.ACTION_SENDTO,android.net.Uri.parse("smsto:09354174937")));}catch(Exception e){Toast.makeText(this,"برنامه پیامک در دسترس نیست.",Toast.LENGTH_SHORT).show();}});
+  gap(8);
+  para("شناسه ارتباط در ایتا و بله:");
+  TextView handle=txt("@Yafatematozzahraeshfaeelana",18,gold,true);handle.setGravity(Gravity.CENTER);root.addView(handle);
+  para("این شناسه در هر دو پیام‌رسان ایتا و بله قابل جست‌وجو است.");
+  btn("کپی شناسه",()->{try{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);cm.setPrimaryClip(android.content.ClipData.newPlainText("شناسه ارتباط","@Yafatematozzahraeshfaeelana"));Toast.makeText(this,"شناسه کپی شد.",Toast.LENGTH_SHORT).show();}catch(Exception e){}});
+  btn("بازگشت به تنظیمات",this::settings);
+ }
+
+ void confirmExit(){
+  new AlertDialog.Builder(this).setTitle("خروج از برنامه")
+   .setMessage("آیا می‌خواهید از خودِ برتر خارج شوید؟")
+   .setNegativeButton("انصراف",null)
+   .setPositiveButton("خروج",(d,w)->finishAffinity()).show();
+ }
 
 
  void hadithLibrary(){
