@@ -10,15 +10,15 @@ import org.json.*;
 import java.util.*;
 
 public class MainActivity extends Activity {
- int ink=Color.rgb(28,48,44), green=Color.rgb(28,91,73), gold=Color.rgb(151,105,38), paper=Color.rgb(247,247,241);
+ int ink=Color.rgb(28,48,44), green=Color.rgb(28,91,73), gold=Color.rgb(151,105,38), paper=Color.rgb(247,247,241), lineColor=Color.rgb(220,224,220); float textScale=1f;
  LinearLayout root; SharedPreferences db;
- public void onCreate(Bundle b){super.onCreate(b);db=getSharedPreferences("khodbartar",0);getWindow().setStatusBarColor(green);getWindow().setNavigationBarColor(ink);home();}
+ public void onCreate(Bundle b){super.onCreate(b);db=getSharedPreferences("khodbartar",0);textScale=db.getFloat("text_scale",1f);paper=db.getInt("paper_color",Color.rgb(247,247,241));ink=db.getInt("ink_color",Color.rgb(28,48,44));lineColor=db.getInt("line_color",Color.rgb(220,224,220));getWindow().setStatusBarColor(green);getWindow().setNavigationBarColor(ink);home();}
  GradientDrawable bg(int c,int r){GradientDrawable d=new GradientDrawable();d.setColor(c);d.setCornerRadius(r);return d;}
- TextView txt(String s,int z,int c,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(z);t.setTextColor(c);t.setGravity(Gravity.RIGHT);t.setTextDirection(View.TEXT_DIRECTION_RTL);t.setTypeface(Typeface.create("sans-serif",bold?1:0));t.setLineSpacing(5,1);return t;}
+ TextView txt(String s,int z,int c,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(z*textScale);t.setTextColor(c);t.setGravity(Gravity.RIGHT);t.setTextDirection(View.TEXT_DIRECTION_RTL);t.setTypeface(Typeface.create("sans-serif",bold?1:0));t.setLineSpacing(5,1);return t;}
  void base(String title){ScrollView sc=new ScrollView(this);sc.setFillViewport(true);root=new LinearLayout(this);root.setOrientation(1);root.setPadding(22,24,22,28);root.setBackgroundColor(paper);root.setLayoutDirection(1);sc.addView(root);setContentView(sc);TextView h=txt(title,25,ink,true);h.setGravity(17);root.addView(h);}
  void gap(int h){root.addView(new View(this),new LinearLayout.LayoutParams(1,h));}
  void para(String s){root.addView(txt(s,15,ink,false));gap(12);}
- void card(String title,String sub,int color,Runnable click){LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(18,18,18,18);box.setBackground(bg(-1,22));box.setElevation(3);box.addView(txt(title,18,color,true));TextView t=txt(sub,14,Color.DKGRAY,false);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=7;box.addView(t,p);p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=13;root.addView(box,p);box.setOnClickListener(v->click.run());}
+ void card(String title,String sub,int color,Runnable click){LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(18,18,18,18);box.setBackground(bg(-1,22));((GradientDrawable)box.getBackground()).setStroke(2,lineColor);box.setElevation(3);box.addView(txt(title,18,color,true));TextView t=txt(sub,14,Color.DKGRAY,false);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=7;box.addView(t,p);p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=13;root.addView(box,p);box.setOnClickListener(v->click.run());}
  void btn(String s,Runnable r){Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextColor(-1);b.setBackground(bg(green,18));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=7;root.addView(b,p);b.setOnClickListener(v->r.run());}
  JSONArray arr(String k){try{return new JSONArray(db.getString(k,"[]"));}catch(Exception e){return new JSONArray();}}
  void save(String k,JSONArray a){db.edit().putString(k,a.toString()).apply();}
@@ -61,27 +61,39 @@ public class MainActivity extends Activity {
  }
 
  void settings(){
-  base("تنظیمات");gap(10);
-  para("تنظیمات و اطلاعات برنامه خودِ برتر");
-  card("راه‌های ارتباطی","برای ارسال نظر، پیشنهاد یا گزارش مشکل",green,this::contact);
-  card("شناسنامه و تقدیم اثر","مشاهده نام تولیدکننده و متن تقدیم‌نامه",gold,this::dedication);
-  para("یادداشت‌ها، هدف‌ها و پیشرفت‌ها به‌صورت محلی روی همین دستگاه نگهداری می‌شوند.");
+  base("تنظیمات ظاهر و نوشته");gap(10);
+  para("اندازه قلم، رنگ نوشته، پس‌زمینه و خطوط را مطابق سلیقه و نیاز خوانایی تنظیم کن.");
+  TextView sizeLabel=txt("اندازه قلم",16,ink,true);root.addView(sizeLabel);
+  SeekBar size=new SeekBar(this);size.setMax(8);size.setProgress(Math.max(0,Math.min(8,Math.round((textScale-0.85f)*20))));root.addView(size);
+  TextView preview=txt("پیش‌نمایش نوشته‌ها؛ از شناخت خویش تا ساختن خویش",16,ink,false);preview.setPadding(8,12,8,12);root.addView(preview);
+  size.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onStartTrackingTouch(SeekBar b){}public void onStopTrackingTouch(SeekBar b){}public void onProgressChanged(SeekBar b,int v,boolean u){textScale=0.85f+v*0.025f;preview.setTextSize(16*textScale);db.edit().putFloat("text_scale",textScale).apply();}});
+  gap(12);
+  colorChoice("رنگ پس‌زمینه",new String[]{"کرم روشن","سفید","سبز بسیار روشن","آبی بسیار روشن"},new int[]{0xfff7f7f1,0xffffffff,0xffedf7f0,0xffedf4fb},0);
+  colorChoice("رنگ نوشته",new String[]{"سبز تیره","مشکی","سرمه‌ای","قهوه‌ای"},new int[]{0xff1c302c,0xff202020,0xff20334f,0xff59412f},1);
+  colorChoice("رنگ خطوط و کادرها",new String[]{"خاکستری","نارنجی","آبی","سبز"},new int[]{0xffdce0dc,0xffff9800,0xff268bd2,0xff30966b},2);
+  para("تنظیمات ظاهری روی همین دستگاه ذخیره می‌شوند.");
+  btn("ذخیره و اعمال تنظیمات",()->{db.edit().putFloat("text_scale",textScale).putInt("paper_color",paper).putInt("ink_color",ink).putInt("line_color",lineColor).apply();home();});
   btn("بازگشت به صفحه اصلی",this::home);
+ }
+ void colorChoice(String label,String[] names,int[] colors,int kind){
+  root.addView(txt(label,16,ink,true));Spinner sp=new Spinner(this);ArrayAdapter<String> ad=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,names);ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);sp.setAdapter(ad);
+  int current=kind==0?paper:kind==1?ink:lineColor;int selected=0;for(int i=0;i<colors.length;i++)if(colors[i]==current)selected=i;sp.setSelection(selected);
+  sp.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?> p){}public void onItemSelected(android.widget.AdapterView<?> p,View v,int pos,long id){if(kind==0)paper=colors[pos];else if(kind==1)ink=colors[pos];else lineColor=colors[pos];}});
+  root.addView(sp);gap(8);
  }
 
  void contact(){
   base("انتقادات و پیشنهادات");gap(10);
-  para("برای ارسال انتقاد، پیشنهاد یا گزارش مشکل از راه‌های زیر استفاده کنید.");
+  para("شماره تماس و راه‌های پیام‌رسانی:");
   TextView number=txt("شماره تماس یا پیامک: 09354174937",19,green,true);number.setGravity(Gravity.CENTER);root.addView(number);gap(8);
   btn("تماس تلفنی",()->{try{startActivity(new Intent(Intent.ACTION_DIAL,android.net.Uri.parse("tel:09354174937")));}catch(Exception e){Toast.makeText(this,"برنامه تماس در دسترس نیست.",Toast.LENGTH_SHORT).show();}});
   btn("ارسال پیامک",()->{try{startActivity(new Intent(Intent.ACTION_SENDTO,android.net.Uri.parse("smsto:09354174937")));}catch(Exception e){Toast.makeText(this,"برنامه پیامک در دسترس نیست.",Toast.LENGTH_SHORT).show();}});
   gap(12);
-  para("شناسه در هر دو پیام‌رسان: @Yafatematozzahraeshfaeelana");
-  para("علامت @ فقط نشانه شناسه است؛ خود شناسه با حرف Y بزرگ آغاز می‌شود. در پیوندها، @ نوشته نمی‌شود.");
-  messengerLink("ورود به ایتا","ا",0xff168acb,"https://eitaa.com/Yafatematozzahraeshfaeelana");
-  messengerLink("ورود به بله","ب",0xffff8a00,"https://ble.ir/Yafatematozzahraeshfaeelana");
-  btn("کپی شناسه",()->{try{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);cm.setPrimaryClip(android.content.ClipData.newPlainText("شناسه ارتباط","@Yafatematozzahraeshfaeelana"));Toast.makeText(this,"شناسه کپی شد.",Toast.LENGTH_SHORT).show();}catch(Exception e){}});
-  btn("بازگشت به تنظیمات",this::settings);
+  para("شناسه: Yafatematozzahraeshfaeelana");
+  messengerLink("ورود به ایتا","ا",0xffff8a00,"https://eitaa.com/Yafatematozzahraeshfaeelana");
+  messengerLink("ورود به بله","ب",0xff1976d2,"https://ble.ir/Yafatematozzahraeshfaeelana");
+  btn("کپی شناسه",()->{try{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);cm.setPrimaryClip(android.content.ClipData.newPlainText("شناسه ارتباط","Yafatematozzahraeshfaeelana"));Toast.makeText(this,"شناسه کپی شد.",Toast.LENGTH_SHORT).show();}catch(Exception e){}});
+  btn("بازگشت به صفحه اصلی",this::home);
  }
 
  void messengerLink(String label,String mark,int color,String url){
@@ -98,9 +110,9 @@ public class MainActivity extends Activity {
   TextView title=txt(label+"  ↗",17,color,true);
   title.setGravity(Gravity.CENTER_VERTICAL);
   line.addView(title,new LinearLayout.LayoutParams(0,48,1));
-  line.setBackground(bg(0xfff4f7fa,14));
+  GradientDrawable linkBg=bg(0xffffffff,14);linkBg.setStroke(3,color);line.setBackground(linkBg);line.setElevation(2);
   line.setOnClickListener(v->{try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)));}catch(Exception e){Toast.makeText(this,"امکان باز کردن پیوند وجود ندارد.",Toast.LENGTH_SHORT).show();}});
-  root.addView(line,new LinearLayout.LayoutParams(-1,62));
+  LinearLayout.LayoutParams rowParams=new LinearLayout.LayoutParams(-1,66);rowParams.topMargin=4;root.addView(line,rowParams);
   gap(8);
  }
 
