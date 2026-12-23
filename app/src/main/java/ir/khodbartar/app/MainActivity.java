@@ -63,18 +63,42 @@ public class MainActivity extends Activity {
   btn("بازگشت به صفحه اصلی",this::home);
  }
  void memoryGame(){
-  String[] words={"باران","کتاب","پنجره","بهار","چراغ"};
-  String shown="";for(String w:words)shown+=w+"   •   ";
-  new AlertDialog.Builder(this).setTitle("این واژه‌ها را به خاطر بسپار").setMessage(shown+"\n\nپس از خواندن، روی شروع پاسخ‌گویی بزن.").setPositiveButton("شروع پاسخ‌گویی",(d,w)->{
-   EditText answer=edit("واژه‌هایی را که به یاد داری بنویس","",3);
-   new AlertDialog.Builder(this).setTitle("یادآوری واژه‌ها").setMessage("هر تعداد واژه که به یاد داری بنویس؛ ترتیب مهم نیست.").setView(answer).setNegativeButton("انصراف",null).setPositiveButton("بررسی",(x,y)->{
-    String a=answer.getText().toString();int count=0;for(String word:words)if(a.contains(word))count++;
-    String result="از پنج واژه، "+count+" واژه را پیدا کردی.\nواژه‌ها: "+java.util.Arrays.toString(words)+"\nاین فقط یک تمرین کوتاه حافظه است؛ می‌توانی دوباره امتحان کنی.";
-    db.edit().putString("last_memory_result",result).apply();
-    new AlertDialog.Builder(this).setTitle("نتیجه تمرین").setMessage(result).setPositiveButton("دوباره", (u,v)->memoryGame()).setNegativeButton("پایان",(u,v)->games()).show();
-   }).show();
+  final String[] bank={"باران","کتاب","پنجره","بهار","چراغ","دریا","پرنده","مداد","باغ","ستاره","کوه","آینه"};
+  final String[] levels=new String[10];for(int i=0;i<10;i++)levels[i]=(i+3)+" واژه";
+  new AlertDialog.Builder(this).setTitle("انتخاب تعداد واژه‌ها").setItems(levels,(dialog,which)->{
+   final int wordCount=which+3;
+   final String[] times={"۵ ثانیه","۱۰ ثانیه","۱۵ ثانیه"};
+   final int[] seconds={5,10,15};
+   new AlertDialog.Builder(this).setTitle("مدت نمایش واژه‌ها").setItems(times,(d,t)->{
+    java.util.ArrayList<String> pool=new java.util.ArrayList<>();for(String word:bank)pool.add(word);
+    java.util.Collections.shuffle(pool,new Random());
+    final String[] chosen=new String[wordCount];StringBuilder shown=new StringBuilder();
+    for(int i=0;i<wordCount;i++){chosen[i]=pool.get(i);if(i>0)shown.append("   •   ");shown.append(chosen[i]);}
+    final TextView display=txt(shown.toString(),20,ink,true);display.setGravity(Gravity.CENTER);display.setPadding(18,24,18,24);
+    final AlertDialog memorizing=new AlertDialog.Builder(this).setTitle("به خاطر بسپار").setView(display).setCancelable(false).setNegativeButton("پایان نمایش",null).create();
+    memorizing.setOnShowListener(v->{
+     memorizing.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(view->memorizing.dismiss());
+     new android.os.CountDownTimer(seconds[t]*1000L,1000L){
+      public void onTick(long millis){display.setText(shown.toString()+"\n\nزمان باقی‌مانده: "+((millis+999)/1000)+" ثانیه");}
+      public void onFinish(){memorizing.dismiss();}
+     }.start();
+    });
+    memorizing.setOnDismissListener(v->{
+     EditText answer=edit("واژه‌ها را با فاصله یا ویرگول جدا کن","",3);
+     new AlertDialog.Builder(this).setTitle("یادآوری "+wordCount+" واژه").setMessage("هر تعداد واژه که به یاد داری بنویس؛ ترتیب مهم نیست.").setView(answer).setNegativeButton("انصراف",(x,y)->games()).setPositiveButton("بررسی",(x,y)->{
+      String input=answer.getText().toString().trim();int count=0;
+      for(String word:chosen)if(input.contains(word))count++;
+      StringBuilder all=new StringBuilder();for(int i=0;i<chosen.length;i++){if(i>0)all.append("، ");all.append(chosen[i]);}
+      String result="از "+wordCount+" واژه، "+count+" واژه را به یاد آوردی.\nواژه‌ها: "+all+"\nاین تمرین فقط برای تقویت یادآوری است؛ می‌توانی سطح دیگری را انتخاب کنی.";
+      db.edit().putString("last_memory_result",result).apply();
+      new AlertDialog.Builder(this).setTitle("نتیجه تمرین").setMessage(result).setPositiveButton("تمرین دوباره",(u,v2)->memoryGame()).setNegativeButton("پایان",(u,v2)->games()).show();
+     }).show();
+    });
+    memorizing.show();
+   }).setNegativeButton("بازگشت",(d,t)->memoryGame()).show();
   }).setNegativeButton("بازگشت",(d,w)->games()).show();
  }
+
  void mathGame(){
   Random r=new Random();int a=2+r.nextInt(18),b=2+r.nextInt(18),op=r.nextInt(2);
   final int answer=op==0?a+b:a*b;
