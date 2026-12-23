@@ -56,6 +56,7 @@ public class MainActivity extends Activity {
   card("۸. تولید اثر","تبدیل آموخته‌ها و توانایی‌ها به پروژه و دستاورد مفید",gold,this::production);
   card("۹. شناسنامه و تقدیم اثر","نام تولیدکننده، تاریخ آغاز و متن تقدیم‌نامه",green,this::dedication);
   card("۱۰. انتقادات و پیشنهادات","تماس یا پیامک و راه‌های ارتباط در ایتا و بله",ink,this::contact);
+  btn("به‌روزرسانی برنامه",this::updateApp);
   btn("تنظیمات",this::settings);
   btn("خروج از برنامه",this::confirmExit);
  }
@@ -87,12 +88,13 @@ public class MainActivity extends Activity {
   // فضای افقی بیشتر برای نمایش کامل دو ورودی پیام‌رسان
   root.setPadding(8,24,8,28);
   gap(10);
+  para("از اینکه با انتقادات و پیشنهادات خود ما را در هرچه بهتر شدن محصولاتمون در نسخه های بعد یاری می کنید سپاسگزارم.");
   para("شماره تماس و راه‌های پیام‌رسانی:");
   TextView number=txt("شماره تماس یا پیامک: 09354174937",19,green,true);number.setGravity(Gravity.CENTER);root.addView(number);gap(8);
   btn("تماس تلفنی",()->{try{startActivity(new Intent(Intent.ACTION_DIAL,android.net.Uri.parse("tel:09354174937")));}catch(Exception e){Toast.makeText(this,"برنامه تماس در دسترس نیست.",Toast.LENGTH_SHORT).show();}});
   btn("ارسال پیامک",()->{try{startActivity(new Intent(Intent.ACTION_SENDTO,android.net.Uri.parse("smsto:09354174937")));}catch(Exception e){Toast.makeText(this,"برنامه پیامک در دسترس نیست.",Toast.LENGTH_SHORT).show();}});
   gap(12);
-  para("شناسه: Yafatematozzahraeshfaeelana");
+  para("شناسه ارتباطی در کادر اختصاصی هر پیام‌رسان درج شده است.");
   messengerContainer=new LinearLayout(this);
   messengerContainer.setOrientation(LinearLayout.HORIZONTAL);
   messengerContainer.setGravity(Gravity.CENTER);
@@ -118,20 +120,39 @@ public class MainActivity extends Activity {
   logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(38,38);
   line.addView(logo,lp);
-  TextView title=txt(url.contains("eitaa.com")?"ورود به ایتا":"ورود به بله",13,color,true);
+  LinearLayout textBox=new LinearLayout(this);
+  textBox.setOrientation(LinearLayout.VERTICAL);
+  textBox.setGravity(Gravity.CENTER);
+  TextView title=txt(url.contains("eitaa.com")?"ورود به ایتا":"ورود به بله",12,color,true);
   title.setGravity(Gravity.CENTER);
   title.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
-  title.setMaxLines(2);
-  title.setIncludeFontPadding(true);
+  title.setMaxLines(1);
+  TextView handle=txt("@Yafatematozzahraeshfaeelana",8,ink,false);
+  handle.setGravity(Gravity.CENTER);
+  handle.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+  handle.setMaxLines(2);
+  handle.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY);
+  textBox.addView(title);
+  textBox.addView(handle);
   LinearLayout.LayoutParams titleParams=new LinearLayout.LayoutParams(0,-2,1f);
-  titleParams.leftMargin=3;
-  line.addView(title,titleParams);
+  titleParams.leftMargin=2;
+  line.addView(textBox,titleParams);
   GradientDrawable linkBg=bg(0xffffffff,16);linkBg.setStroke(3,color);line.setBackground(linkBg);line.setElevation(3);
   line.setOnClickListener(v->{try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)));}catch(Exception e){Toast.makeText(this,"امکان باز کردن پیوند وجود ندارد.",Toast.LENGTH_SHORT).show();}});
   LinearLayout.LayoutParams rowParams=new LinearLayout.LayoutParams(0,-1,1f);
   rowParams.setMargins(3,2,3,2);
   if(messengerContainer!=null)messengerContainer.addView(line,rowParams);
  }
+ void updateApp(){
+  new AlertDialog.Builder(this).setTitle("به‌روزرسانی خودِ برتر")
+   .setMessage("برای دریافت آخرین نسخه، صفحه ساخت نسخه‌های برنامه در گیت‌هاب باز می‌شود. پس از پایان ساخت، فایل APK را از بخش Artifacts دریافت کن.")
+   .setNegativeButton("فعلاً نه",null)
+   .setPositiveButton("رفتن به صفحه به‌روزرسانی",(d,w)->{
+    try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/javademorady1354-coder/Khod-Bartar/actions/workflows/android.yml")));}
+    catch(Exception e){Toast.makeText(this,"امکان باز کردن صفحه به‌روزرسانی وجود ندارد.",Toast.LENGTH_SHORT).show();}
+   }).show();
+ }
+
  void confirmExit(){
   new AlertDialog.Builder(this).setTitle("خروج از برنامه")
    .setMessage("آیا می‌خواهید از خودِ برتر خارج شوید؟")
