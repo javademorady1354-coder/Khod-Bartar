@@ -97,7 +97,8 @@ public class MainActivity extends Activity {
   for(int i=0;i<options[index].length;i++){RadioButton b=new RadioButton(this);b.setText(options[index][i]);b.setTextColor(ink);b.setId(View.generateViewId());g.addView(b);}
   new AlertDialog.Builder(this).setTitle("پرسش "+(index+1)+" از "+questions.length).setMessage(questions[index]).setView(g).setNegativeButton("خروج",(d,w)->games()).setPositiveButton("ثبت پاسخ",(d,w)->{int id=g.getCheckedRadioButtonId();for(int i=0;i<g.getChildCount();i++)if(g.getChildAt(i).getId()==id)selected[0]=i;if(selected[0]<0){new AlertDialog.Builder(this).setMessage("لطفاً یک گزینه را انتخاب کن.").setPositiveButton("باشه",(x,y)->quizQuestion(index,score,questions,options,correct)).show();return;}if(selected[0]==correct[index])score[0]++;quizQuestion(index+1,score,questions,options,correct);}).show();
  }
-\n void section(String title,String intro,String[] items){base(title);gap(15);para(intro);for(String x:items)card(x,"برای این موضوع یک تجربه یا گام عملی ثبت کن.",green,()->notes());btn("بازگشت",this::home);}
+
+ void section(String title,String intro,String[] items){base(title);gap(15);para(intro);for(String x:items)card(x,"برای این موضوع یک تجربه یا گام عملی ثبت کن.",green,()->notes());btn("بازگشت",this::home);}
  void growth(){base("مرکز رشد من");gap(12);para("فضایی شخصی برای ثبت هدف‌ها و تجربه‌ها؛ نه مقایسه با دیگران.");card("دفتر تجربه‌های من","یادداشت روزانه با تاریخ شمسی، ویرایش و حذف",green,this::notes);card("هدف‌های من","ثبت هدف و علامت‌گذاری انجام‌شدن",gold,this::goals);card("آینه روزانه","مرور مهربانانه امروز و انتخاب یک گام برای فردا",green,this::dailyReview);card("آزمون راهنمای خودشناسی","شناخت مقدماتی علاقه‌ها و شیوه یادگیری؛ بدون برچسب‌زدن",gold,this::interestQuiz);btn("بازگشت به صفحه اصلی",this::home);}
 
  void dailyReview(){
