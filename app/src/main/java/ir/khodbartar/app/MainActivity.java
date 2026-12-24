@@ -149,7 +149,7 @@ public class MainActivity extends Activity {
   if(messengerContainer!=null)messengerContainer.addView(line,rowParams);
  }
  void shareApp(){
-  String message="اپلیکیشن خودِ برتر\nاز شناخت خویش تا ساختن خویش\n\nهمراهی برای خودشناسی، محاسبه نفس و رشد قدم‌به‌قدم.\n\nبرای دریافت برنامه از پیوند زیر استفاده کنید:\nhttps://github.com/javademorady1354-coder/Khod-Bartar/releases/latest/download/khod-bartar.apk";
+  String message="اپلیکیشن «خودِ برتر»؛ گامی در مسیر خودشناسی، محاسبه نفس، خودسازی و شکوفایی استعدادها.\n\nاز شناخت خویش تا ساختن خویش\n\nتولیدکننده: جواد مرادی طیولا\n\nامیدوارم این اثر گامی کوچک در مسیر رشد و تعالی انسان‌ها باشد.\n\nدریافت و نصب نسخه جدید:\nhttps://github.com/javademorady1354-coder/Khod-Bartar/releases/latest/download/khod-bartar.apk";
   Intent send=new Intent(Intent.ACTION_SEND);
   send.setType("text/plain");
   send.putExtra(Intent.EXTRA_SUBJECT,"معرفی اپلیکیشن خودِ برتر");
