@@ -8,6 +8,10 @@ import android.view.*;
 import android.widget.*;
 import org.json.*;
 import java.util.*;
+import java.net.*;
+import java.io.*;
+import android.database.*;
+import android.provider.Settings;
 
 public class MainActivity extends Activity {
  int ink=Color.rgb(28,48,44), green=Color.rgb(28,91,73), gold=Color.rgb(151,105,38), paper=Color.rgb(247,247,241), lineColor=Color.rgb(220,224,220); float textScale=1f;
@@ -144,15 +148,133 @@ public class MainActivity extends Activity {
   if(messengerContainer!=null)messengerContainer.addView(line,rowParams);
  }
  void updateApp(){
-  new AlertDialog.Builder(this).setTitle("به‌روزرسانی خودِ برتر")
-   .setMessage("برای دریافت آخرین نسخه، صفحه ساخت نسخه‌های برنامه در گیت‌هاب باز می‌شود. پس از پایان ساخت، فایل APK را از بخش Artifacts دریافت کن.")
-   .setNegativeButton("فعلاً نه",null)
-   .setPositiveButton("رفتن به صفحه به‌روزرسانی",(d,w)->{
-    try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/javademorady1354-coder/Khod-Bartar/actions/workflows/android.yml")));}
-    catch(Exception e){Toast.makeText(this,"امکان باز کردن صفحه به‌روزرسانی وجود ندارد.",Toast.LENGTH_SHORT).show();}
-   }).show();
+  ProgressDialog checking=new ProgressDialog(this);
+  checking.setMessage("در حال بررسی نسخه جدید خودِ برتر...");
+  checking.setCancelable(false);
+  checking.show();
+  new Thread(()->{
+   HttpURLConnection connection=null;
+   try{
+    URL url=new URL("https://raw.githubusercontent.com/javademorady1354-coder/Khod-Bartar/main/update.json?check="+System.currentTimeMillis());
+    connection=(HttpURLConnection)url.openConnection();
+    connection.setConnectTimeout(15000);
+    connection.setReadTimeout(15000);
+    connection.setRequestProperty("Cache-Control","no-cache");
+    connection.setRequestProperty("User-Agent","KhodBartar-Android");
+    if(connection.getResponseCode()!=HttpURLConnection.HTTP_OK)throw new IOException("دریافت اطلاعات نسخه ناموفق بود.");
+    ByteArrayOutputStream output=new ByteArrayOutputStream();
+    try(InputStream input=connection.getInputStream()){
+     byte[] buffer=new byte[4096];int count;
+     while((count=input.read(buffer))!=-1)output.write(buffer,0,count);
+    }
+    JSONObject info=new JSONObject(output.toString("UTF-8"));
+    int latest=info.optInt("versionCode",0);
+    String versionName=info.optString("versionName","جدید");
+    String apkUrl=info.optString("apkUrl","");
+    String notes=info.optString("releaseNotes","");
+    int current=getPackageManager().getPackageInfo(getPackageName(),0).versionCode;
+    runOnUiThread(()->{
+     if(checking.isShowing())checking.dismiss();
+     if(latest<=current){
+      new AlertDialog.Builder(this).setTitle("خودِ برتر به‌روز است")
+       .setMessage("نسخه نصب‌شده برنامه، آخرین نسخه منتشرشده است.")
+       .setPositiveButton("باشه",null).show();
+      return;
+     }
+     if(!apkUrl.startsWith("https://")){
+      new AlertDialog.Builder(this).setMessage("نشانی دریافت نسخه جدید معتبر نیست.")
+       .setPositiveButton("باشه",null).show();return;
+     }
+     new AlertDialog.Builder(this).setTitle("نسخه جدید آماده است")
+      .setMessage("نسخه "+versionName+" آماده دریافت است.\n\n"+notes+"\n\nفایل از داخل برنامه دریافت می‌شود و برای نصب، تأیید اندروید لازم است.")
+      .setNegativeButton("بعداً",null)
+      .setPositiveButton("دریافت و نصب",(dialog,which)->downloadUpdate(apkUrl))
+      .show();
+    });
+   }catch(Exception e){
+    runOnUiThread(()->{
+     if(checking.isShowing())checking.dismiss();
+     new AlertDialog.Builder(this).setTitle("بررسی به‌روزرسانی انجام نشد")
+      .setMessage("اتصال اینترنت یا دریافت اطلاعات نسخه با مشکل روبه‌رو شد. لطفاً کمی بعد دوباره تلاش کن.\n\n"+e.getMessage())
+      .setPositiveButton("باشه",null).show();
+    });
+   }finally{if(connection!=null)connection.disconnect();}
+  }).start();
  }
 
+ void downloadUpdate(String apkUrl){
+  if(Build.VERSION.SDK_INT>=26&&!getPackageManager().canRequestPackageInstalls()){
+   new AlertDialog.Builder(this).setTitle("اجازه نصب نسخه جدید")
+    .setMessage("برای نصب نسخه دریافت‌شده، اجازه نصب برنامه از این منبع را در تنظیمات اندروید فعال کن؛ سپس به خودِ برتر برگرد و دوباره به‌روزرسانی را بزن.")
+    .setNegativeButton("انصراف",null)
+    .setPositiveButton("رفتن به تنظیمات",(d,w)->{
+     try{startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,android.net.Uri.parse("package:"+getPackageName())));}
+     catch(Exception e){Toast.makeText(this,"باز کردن تنظیمات نصب ممکن نشد.",Toast.LENGTH_LONG).show();}
+    }).show();
+   return;
+  }
+  try{
+   DownloadManager manager=(DownloadManager)getSystemService(DOWNLOAD_SERVICE);
+   DownloadManager.Request request=new DownloadManager.Request(android.net.Uri.parse(apkUrl));
+   request.setTitle("به‌روزرسانی خودِ برتر");
+   request.setDescription("در حال دریافت نسخه جدید برنامه...");
+   request.setMimeType("application/vnd.android.package-archive");
+   request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+   request.setDestinationInExternalFilesDir(this,Environment.DIRECTORY_DOWNLOADS,"khod-bartar-update.apk");
+   long id=manager.enqueue(request);
+   ProgressDialog progress=new ProgressDialog(this);
+   progress.setTitle("دریافت نسخه جدید");
+   progress.setMessage("لطفاً تا پایان دریافت صبر کن...");
+   progress.setCancelable(false);
+   progress.setButton(DialogInterface.BUTTON_NEGATIVE,"ادامه در پس‌زمینه",(d,w)->progress.dismiss());
+   progress.show();
+   Handler handler=new Handler(Looper.getMainLooper());
+   Runnable[] checker=new Runnable[1];
+   checker[0]=()->{
+    DownloadManager.Query query=new DownloadManager.Query().setFilterById(id);
+    Cursor cursor=null;
+    boolean finished=false;
+    try{
+     cursor=manager.query(query);
+     if(cursor!=null&&cursor.moveToFirst()){
+      int status=cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+      if(status==DownloadManager.STATUS_SUCCESSFUL){
+       finished=true;
+       if(progress.isShowing())progress.dismiss();
+       android.net.Uri apkUri=manager.getUriForDownloadedFile(id);
+       if(apkUri==null)throw new IOException("فایل دریافت‌شده پیدا نشد.");
+       Intent install=new Intent(Intent.ACTION_VIEW);
+       install.setDataAndType(apkUri,"application/vnd.android.package-archive");
+       install.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_GRANT_READ_URI_PERMISSION);
+       startActivity(install);
+      }else if(status==DownloadManager.STATUS_FAILED){
+       finished=true;
+       int reason=cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON));
+       if(progress.isShowing())progress.dismiss();
+       new AlertDialog.Builder(this).setTitle("دریافت ناموفق بود")
+        .setMessage("دانلود نسخه جدید کامل نشد. لطفاً اینترنت را بررسی و دوباره تلاش کن.\nکد خطا: "+reason)
+        .setPositiveButton("باشه",null).show();
+      }else if(progress.isShowing()){
+       long total=cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+       long soFar=cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
+       if(total>0)progress.setMessage("دریافت نسخه جدید: "+(soFar*100/total)+"٪");
+      }
+     }
+    }catch(Exception e){
+     finished=true;
+     if(progress.isShowing())progress.dismiss();
+     new AlertDialog.Builder(this).setMessage("باز کردن نصب‌کننده اندروید ممکن نشد. فایل دریافت‌شده را می‌توان از اعلان دانلودها باز کرد.\n"+e.getMessage())
+      .setPositiveButton("باشه",null).show();
+    }finally{if(cursor!=null)cursor.close();}
+    if(!finished)handler.postDelayed(checker[0],900);
+   };
+   handler.postDelayed(checker[0],700);
+   Toast.makeText(this,"دریافت نسخه جدید آغاز شد.",Toast.LENGTH_SHORT).show();
+  }catch(Exception e){
+   new AlertDialog.Builder(this).setMessage("شروع دریافت نسخه جدید ممکن نشد.\n"+e.getMessage())
+    .setPositiveButton("باشه",null).show();
+  }
+ }
  void confirmExit(){
   new AlertDialog.Builder(this).setTitle("خروج از برنامه")
    .setMessage("آیا می‌خواهید از خودِ برتر خارج شوید؟")
