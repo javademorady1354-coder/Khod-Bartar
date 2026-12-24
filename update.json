@@ -1,6 +1,6 @@
 {
-  "versionCode": 2,
-  "versionName": "0.1.1",
+  "versionCode": 3,
+  "versionName": "0.1.2",
   "apkUrl": "https://github.com/javademorady1354-coder/Khod-Bartar/releases/latest/download/khod-bartar.apk",
-  "releaseNotes": "به‌روزرسانی درون‌برنامه‌ای؛ بررسی نسخه جدید، دریافت APK و باز کردن نصب‌کننده رسمی اندروید."
+  "releaseNotes": "افزودن گزینه ارسال خودِ برتر به دیگران و اشتراک‌گذاری لینک دریافت برنامه از داخل گوشی."
 }
