@@ -61,6 +61,7 @@ public class MainActivity extends Activity {
   card("۹. شناسنامه و تقدیم اثر","نام تولیدکننده، تاریخ آغاز و متن تقدیم‌نامه",green,this::dedication);
   card("۱۰. انتقادات و پیشنهادات","تماس یا پیامک و راه‌های ارتباط در ایتا و بله",ink,this::contact);
   btn("به‌روزرسانی برنامه",this::updateApp);
+  btn("ارسال خودِ برتر به دیگران",this::shareApp);
   btn("تنظیمات",this::settings);
   btn("خروج از برنامه",this::confirmExit);
  }
@@ -147,6 +148,15 @@ public class MainActivity extends Activity {
   rowParams.setMargins(3,2,3,2);
   if(messengerContainer!=null)messengerContainer.addView(line,rowParams);
  }
+ void shareApp(){
+  String message="اپلیکیشن خودِ برتر\nاز شناخت خویش تا ساختن خویش\n\nهمراهی برای خودشناسی، محاسبه نفس و رشد قدم‌به‌قدم.\n\nبرای دریافت برنامه از پیوند زیر استفاده کنید:\nhttps://github.com/javademorady1354-coder/Khod-Bartar/releases/latest/download/khod-bartar.apk";
+  Intent send=new Intent(Intent.ACTION_SEND);
+  send.setType("text/plain");
+  send.putExtra(Intent.EXTRA_SUBJECT,"معرفی اپلیکیشن خودِ برتر");
+  send.putExtra(Intent.EXTRA_TEXT,message);
+  startActivity(Intent.createChooser(send,"ارسال خودِ برتر با..."));
+ }
+
  void updateApp(){
   ProgressDialog checking=new ProgressDialog(this);
   checking.setMessage("در حال بررسی نسخه جدید خودِ برتر...");
