@@ -30,25 +30,27 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      # Cache a fixed debug certificate so future APKs can update this installation.
+      # Use a workspace-relative cache path; absolute paths were not restored reliably.
       - name: Restore persistent debug signing key
         uses: actions/cache@v4
         with:
-          path: /home/runner/.android/debug.keystore
-          key: khod-bartar-debug-keystore-v1
+          path: .signing/debug.keystore
+          key: khod-bartar-debug-keystore-v2
 
-      - name: Create stable debug signing key when needed
+      - name: Create or install stable debug signing key
         run: |
-          mkdir -p /home/runner/.android
-          if [ ! -f /home/runner/.android/debug.keystore ]; then
+          mkdir -p .signing /home/runner/.android
+          if [ ! -f .signing/debug.keystore ]; then
             keytool -genkeypair -v \
-              -keystore /home/runner/.android/debug.keystore \
+              -keystore .signing/debug.keystore \
               -storepass android \
               -alias androiddebugkey \
               -keypass android \
               -keyalg RSA -keysize 2048 -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
           fi
+          cp .signing/debug.keystore /home/runner/.android/debug.keystore
+          keytool -list -keystore .signing/debug.keystore -storepass android -alias androiddebugkey
 
       - name: Build APK
         run: gradle assembleDebug
