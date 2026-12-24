@@ -5,6 +5,10 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
+concurrency:
+  group: khod-bartar-android-release
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -26,12 +30,25 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      # Keep the same debug signing certificate for subsequent app updates.
+      # Cache a fixed debug certificate so future APKs can update this installation.
       - name: Restore persistent debug signing key
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
+          path: /home/runner/.android/debug.keystore
           key: khod-bartar-debug-keystore-v1
+
+      - name: Create stable debug signing key when needed
+        run: |
+          mkdir -p /home/runner/.android
+          if [ ! -f /home/runner/.android/debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore /home/runner/.android/debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
 
       - name: Build APK
         run: gradle assembleDebug
