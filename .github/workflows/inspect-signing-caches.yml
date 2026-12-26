@@ -2,10 +2,6 @@ name: Inspect signing caches only
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ "main" ]
-    paths:
-      - ".github/workflows/inspect-signing-caches.yml"
 
 permissions:
   contents: read
