@@ -1,0 +1,43 @@
+name: Inspect signing caches only
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Restore v1 cache without saving or changing it
+        id: cache_v1
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/.android/debug.keystore
+          key: khod-bartar-debug-keystore-v1
+
+      - name: Restore v2 cache without saving or changing it
+        id: cache_v2
+        uses: actions/cache/restore@v4
+        with:
+          path: .signing/debug.keystore
+          key: khod-bartar-debug-keystore-v2
+
+      - name: Report certificate fingerprints only
+        shell: bash
+        run: |
+          echo "V1 cache hit: ${{ steps.cache_v1.outputs.cache-hit }}"
+          if [ -f /home/runner/.android/debug.keystore ]; then
+            echo "V1 keystore certificate:"
+            keytool -list -v -keystore /home/runner/.android/debug.keystore -storepass android -alias androiddebugkey 2>&1 | grep -E 'Alias name:|Owner:|Issuer:|SHA1:|SHA256:|Entry type:' || true
+          else
+            echo "V1 keystore file not found"
+          fi
+          echo "V2 cache hit: ${{ steps.cache_v2.outputs.cache-hit }}"
+          if [ -f .signing/debug.keystore ]; then
+            echo "V2 keystore certificate:"
+            keytool -list -v -keystore .signing/debug.keystore -storepass android -alias androiddebugkey 2>&1 | grep -E 'Alias name:|Owner:|Issuer:|SHA1:|SHA256:|Entry type:' || true
+          else
+            echo "V2 keystore file not found"
+          fi
