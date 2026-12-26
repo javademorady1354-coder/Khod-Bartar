@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - diagnose-debug-signing-home
+  workflow_dispatch:
 
 permissions:
   contents: read
