@@ -35,3 +35,5 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+// Keep the permanent release signing configuration stable for future updates.
