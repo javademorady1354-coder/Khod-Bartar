@@ -42,7 +42,7 @@ jobs:
             echo "::error::Release signing secrets are missing. Add all four SIGNING_* repository secrets before building."
             exit 1
           fi
-          printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 --decode > app/release-keystore.jks
+          printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 --decode --ignore-garbage > app/release-keystore.jks
           test -s app/release-keystore.jks
           keytool -list -keystore app/release-keystore.jks -storepass "$SIGNING_KEYSTORE_PASSWORD" -alias "$SIGNING_KEY_ALIAS"
 
