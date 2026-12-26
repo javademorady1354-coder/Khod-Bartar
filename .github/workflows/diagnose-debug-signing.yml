@@ -69,7 +69,7 @@ jobs:
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort | tail -n 1)"
           echo "APK signer:"
           "$APKSIGNER" verify --print-certs "$APK"
-          APK_SHA="$( "$APKSIGNER" verify --print-certs "$APK" | awk -F': ' '/certificate SHA-256 digest:/ {print $2; exit}' | tr -d ':' | tr '[:lower:]' '[:upper:]' )"
+          APK_SHA="$( "$APKSIGNER" verify --print-certs "$APK" | awk 'tolower($0) ~ /certificate sha-256 digest:/ {print $NF; exit}' | tr -d ':' | tr '[:lower:]' '[:upper:]' )"
           KEY_SHA="$(keytool -list -v -keystore "$HOME/.config/.android/debug.keystore" -storepass android -alias AndroidDebugKey 2>&1 | awk -F': ' '/SHA256:/ {print $2; exit}' | tr -d ':' | tr '[:lower:]' '[:upper:]')"
           echo "APK_SHA256=$APK_SHA"
           echo "KEY_SHA256=$KEY_SHA"
