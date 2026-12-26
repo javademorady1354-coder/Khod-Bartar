@@ -26,55 +26,54 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Report Java and Android home paths
+      - name: Inspect all likely debug keystore locations before build
         shell: bash
         run: |
-          echo "Shell HOME=$HOME"
+          echo "HOME=$HOME"
           echo "ANDROID_USER_HOME=${ANDROID_USER_HOME:-<unset>}"
           echo "ANDROID_SDK_HOME=${ANDROID_SDK_HOME:-<unset>}"
           java -XshowSettings:properties -version 2>&1 | grep -E 'user.home|java.home'
-          echo "Candidate debug keystores before setup:"
-          for f in "$HOME/.android/debug.keystore" "/home/runner/.android/debug.keystore" "${ANDROID_USER_HOME:-/nonexistent}/debug.keystore" "${ANDROID_SDK_HOME:-/nonexistent}/.android/debug.keystore"; do
-            if [ -f "$f" ]; then
-              echo "FOUND: $f"
-              keytool -list -v -keystore "$f" -storepass android -alias androiddebugkey 2>&1 | grep -E 'SHA1:|SHA256:|Entry type:' || true
+          for d in "$HOME/.config/.android" "$HOME/.android" "/home/runner/.config/.android" "/home/runner/.android" "${ANDROID_USER_HOME:-/nonexistent}" "${ANDROID_SDK_HOME:-/nonexistent}/.android"; do
+            if [ -d "$d" ]; then
+              echo "DIRECTORY: $d"
+              find "$d" -maxdepth 1 -type f -name '*.keystore' -o -name '*.jks' 2>/dev/null
             fi
           done
 
-      - name: Reproduce signing key setup from release workflow
+      - name: Install controlled test key at Gradle-reported default path
         shell: bash
         run: |
-          mkdir -p .signing /home/runner/.android
-          keytool -genkeypair -v -keystore .signing/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          cp .signing/debug.keystore /home/runner/.android/debug.keystore
-          echo "Generated key:"
-          keytool -list -v -keystore .signing/debug.keystore -storepass android -alias androiddebugkey 2>&1 | grep -E 'SHA1:|SHA256:|Entry type:'
-          echo "Default location after copy:"
-          keytool -list -v -keystore /home/runner/.android/debug.keystore -storepass android -alias androiddebugkey 2>&1 | grep -E 'SHA1:|SHA256:|Entry type:'
+          STORE="$HOME/.config/.android/debug.keystore"
+          mkdir -p "$(dirname "$STORE")"
+          if [ -e "$STORE" ]; then
+            echo "Unexpected existing file at $STORE; refusing to overwrite"
+            exit 1
+          fi
+          keytool -genkeypair -v -keystore "$STORE" -storepass android -alias AndroidDebugKey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug Diagnostic,O=Android,C=US"
+          echo "CONTROLLED_KEY_SHA256:"
+          keytool -list -v -keystore "$STORE" -storepass android -alias AndroidDebugKey 2>&1 | grep -E 'SHA1:|SHA256:|Entry type:'
 
-      - name: Inspect Gradle signing configuration
+      - name: Confirm Gradle selects controlled key
         shell: bash
         run: |
-          echo "Gradle init scripts:"
-          find /home/runner/.gradle/init.d -maxdepth 2 -type f -print 2>/dev/null || true
-          echo "Gradle signing report:"
-          gradle --no-daemon :app:signingReport --info
+          gradle --no-daemon :app:signingReport
 
       - name: Build debug APK without publishing
         run: gradle --no-daemon assembleDebug
 
-      - name: Verify actual APK signer and candidate keys
+      - name: Compare APK signer with selected keystore
         shell: bash
         run: |
           APK="app/build/outputs/apk/debug/app-debug.apk"
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort | tail -n 1)"
-          echo "APK=$APK"
-          echo "APKSIGNER=$APKSIGNER"
+          echo "APK signer:"
           "$APKSIGNER" verify --print-certs "$APK"
-          echo "Candidate key fingerprints after build:"
-          for f in "$HOME/.android/debug.keystore" "/home/runner/.android/debug.keystore" ".signing/debug.keystore"; do
-            if [ -f "$f" ]; then
-              echo "KEY=$f"
-              keytool -list -v -keystore "$f" -storepass android -alias androiddebugkey 2>&1 | grep -E 'SHA1:|SHA256:|Entry type:' || true
-            fi
-          done
+          APK_SHA="$( "$APKSIGNER" verify --print-certs "$APK" | awk -F': ' '/certificate SHA-256 digest:/ {print $2; exit}' | tr -d ':' | tr '[:lower:]' '[:upper:]' )"
+          KEY_SHA="$(keytool -list -v -keystore "$HOME/.config/.android/debug.keystore" -storepass android -alias AndroidDebugKey 2>&1 | awk -F': ' '/SHA256:/ {print $2; exit}' | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          echo "APK_SHA256=$APK_SHA"
+          echo "KEY_SHA256=$KEY_SHA"
+          if [ -z "$APK_SHA" ] || [ "$APK_SHA" != "$KEY_SHA" ]; then
+            echo "FAIL: APK signer does not match the controlled keystore"
+            exit 1
+          fi
+          echo "PASS: APK is signed by the explicitly selected keystore"
