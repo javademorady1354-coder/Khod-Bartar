@@ -52,6 +52,14 @@ jobs:
           echo "Default location after copy:"
           keytool -list -v -keystore /home/runner/.android/debug.keystore -storepass android -alias androiddebugkey 2>&1 | grep -E 'SHA1:|SHA256:|Entry type:'
 
+      - name: Inspect Gradle signing configuration
+        shell: bash
+        run: |
+          echo "Gradle init scripts:"
+          find /home/runner/.gradle/init.d -maxdepth 2 -type f -print 2>/dev/null || true
+          echo "Gradle signing report:"
+          gradle --no-daemon :app:signingReport --info
+
       - name: Build debug APK without publishing
         run: gradle --no-daemon assembleDebug
 
