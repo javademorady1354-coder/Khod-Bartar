@@ -30,39 +30,43 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      # Use a workspace-relative cache path; absolute paths were not restored reliably.
-      - name: Restore persistent debug signing key
-        uses: actions/cache@v4
-        with:
-          path: .signing/debug.keystore
-          key: khod-bartar-debug-keystore-v2
-
-      - name: Create or install stable debug signing key
+      - name: Prepare permanent release signing key
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
-          mkdir -p .signing /home/runner/.android
-          if [ ! -f .signing/debug.keystore ]; then
-            keytool -genkeypair -v \
-              -keystore .signing/debug.keystore \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
+          set -euo pipefail
+          if [ -z "$SIGNING_KEYSTORE_BASE64" ] || [ -z "$SIGNING_KEYSTORE_PASSWORD" ] || [ -z "$SIGNING_KEY_ALIAS" ] || [ -z "$SIGNING_KEY_PASSWORD" ]; then
+            echo "::error::Release signing secrets are missing. Add all four SIGNING_* repository secrets before building."
+            exit 1
           fi
-          cp .signing/debug.keystore /home/runner/.android/debug.keystore
-          keytool -list -keystore .signing/debug.keystore -storepass android -alias androiddebugkey
+          printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 --decode > app/release-keystore.jks
+          test -s app/release-keystore.jks
+          keytool -list -keystore app/release-keystore.jks -storepass "$SIGNING_KEYSTORE_PASSWORD" -alias "$SIGNING_KEY_ALIAS"
 
-      - name: Build APK
-        run: gradle assembleDebug
+      - name: Build signed release APK
+        env:
+          SIGNING_KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          gradle --no-daemon assembleRelease
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          cp "$APK" app/build/outputs/apk/release/khod-bartar.apk
+          rm -f app/release-keystore.jks
 
-      - name: Prepare APK for direct in-app download
-        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/khod-bartar.apk
-
-      - name: Upload APK artifact
+      - name: Upload signed APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: khod-bartar-apk
-          path: app/build/outputs/apk/debug/khod-bartar.apk
+          name: khod-bartar-release-apk
+          path: app/build/outputs/apk/release/khod-bartar.apk
           if-no-files-found: error
 
       - name: Read app version
@@ -71,13 +75,13 @@ jobs:
           VERSION_NAME=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | cut -d '"' -f2)
           echo "version=$VERSION_NAME" >> "$GITHUB_OUTPUT"
 
-      - name: Publish APK release
+      - name: Publish signed APK release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.app_version.outputs.version }}
           name: خودِ برتر ${{ steps.app_version.outputs.version }}
           target_commitish: ${{ github.sha }}
-          files: app/build/outputs/apk/debug/khod-bartar.apk
+          files: app/build/outputs/apk/release/khod-bartar.apk
           make_latest: true
           overwrite_files: true
         env:
